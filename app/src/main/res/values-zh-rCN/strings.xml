@@ -307,4 +307,10 @@
     <string name="settings_section_general">通用</string>
     <string name="settings_confirm_exit">退出前确认</string>
     <string name="settings_confirm_exit_summary">在开始屏幕上按两次返回键退出应用</string>
+    <string name="settings_follow_x">在 X 上关注</string>
+    <string name="settings_follow_x_summary">@SudiptoKarn</string>
+    <string name="settings_portfolio">开发者主页</string>
+    <string name="settings_portfolio_summary">sudiptokumar.vercel.app</string>
+    <string name="settings_coffee">请我喝杯咖啡</string>
+    <string name="settings_coffee_summary">支持 read.me 的开发</string>
 </resources>

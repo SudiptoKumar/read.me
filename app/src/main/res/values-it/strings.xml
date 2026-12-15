@@ -325,4 +325,10 @@
     <string name="settings_section_general">Generale</string>
     <string name="settings_confirm_exit">Conferma prima di uscire</string>
     <string name="settings_confirm_exit_summary">Nella schermata iniziale, premi Indietro due volte per uscire dall\'app</string>
+    <string name="settings_follow_x">Segui su X</string>
+    <string name="settings_follow_x_summary">@SudiptoKarn</string>
+    <string name="settings_portfolio">Portfolio dello sviluppatore</string>
+    <string name="settings_portfolio_summary">sudiptokumar.vercel.app</string>
+    <string name="settings_coffee">Offrimi un caffè</string>
+    <string name="settings_coffee_summary">Sostieni lo sviluppo di read.me</string>
 </resources>

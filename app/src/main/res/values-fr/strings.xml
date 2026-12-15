@@ -325,4 +325,10 @@
     <string name="settings_section_general">Général</string>
     <string name="settings_confirm_exit">Confirmer avant de quitter</string>
     <string name="settings_confirm_exit_summary">Sur l\'écran d\'accueil, appuyez deux fois sur Retour pour quitter l\'app</string>
+    <string name="settings_follow_x">Suivre sur X</string>
+    <string name="settings_follow_x_summary">@SudiptoKarn</string>
+    <string name="settings_portfolio">Portfolio du développeur</string>
+    <string name="settings_portfolio_summary">sudiptokumar.vercel.app</string>
+    <string name="settings_coffee">Offrir un café</string>
+    <string name="settings_coffee_summary">Soutenir le développement de read.me</string>
 </resources>

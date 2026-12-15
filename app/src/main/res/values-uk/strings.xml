@@ -334,4 +334,10 @@
     <string name="settings_section_general">Загальні</string>
     <string name="settings_confirm_exit">Підтверджувати вихід</string>
     <string name="settings_confirm_exit_summary">На початковому екрані натисніть «Назад» двічі, щоб вийти з застосунку</string>
+    <string name="settings_follow_x">Стежити в X</string>
+    <string name="settings_follow_x_summary">@SudiptoKarn</string>
+    <string name="settings_portfolio">Портфоліо розробника</string>
+    <string name="settings_portfolio_summary">sudiptokumar.vercel.app</string>
+    <string name="settings_coffee">Пригостити кавою</string>
+    <string name="settings_coffee_summary">Підтримати розробку read.me</string>
 </resources>

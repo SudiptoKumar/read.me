@@ -316,4 +316,10 @@
     <string name="settings_section_general">सामान्य</string>
     <string name="settings_confirm_exit">बाहर निकलने से पहले पुष्टि करें</string>
     <string name="settings_confirm_exit_summary">शुरुआती स्क्रीन पर ऐप से बाहर निकलने के लिए दो बार वापस दबाएँ</string>
+    <string name="settings_follow_x">X पर फ़ॉलो करें</string>
+    <string name="settings_follow_x_summary">@SudiptoKarn</string>
+    <string name="settings_portfolio">डेवलपर पोर्टफ़ोलियो</string>
+    <string name="settings_portfolio_summary">sudiptokumar.vercel.app</string>
+    <string name="settings_coffee">कॉफ़ी पिलाएँ</string>
+    <string name="settings_coffee_summary">read.me के विकास में सहयोग करें</string>
 </resources>
