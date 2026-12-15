@@ -1,0 +1,6 @@
+First release of read.me, a rebranded fork of the PilcrowMD Markdown reader (GPL-3.0-or-later).
+
+- Read and edit Markdown natively: GitHub-Flavored Markdown, tables, task lists, code with syntax highlighting, LaTeX math and offline Mermaid diagrams.
+- Reader and source editor, in-document search, contents panel and notes folders.
+- Private by design: no ads, no account, no analytics and no internet permission.
+- Eight languages, three themes (dark, AMOLED and warm-cream light) and PDF export.

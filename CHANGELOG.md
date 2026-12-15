@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to read.me are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and read.me uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+read.me is a rebranded fork of PilcrowMD by pleree (GPL-3.0-or-later); its
+version history starts at 1.0.0 below. Upstream PilcrowMD releases are not
+read.me releases and are not listed here.
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-16
+
+First release of read.me: the PilcrowMD Markdown reader (upstream v1.1.6)
+rebranded, with a new name, a new package (`io.github.sudiptokumar.readme`)
+and new contact links. The reading and editing behaviour is upstream's.
+
+- Native GitHub-Flavored Markdown rendering: headings, lists, task lists,
+  blockquotes, tables, fenced code with syntax highlighting, links, and
+  pictures stored with the note.
+- LaTeX math (inline and block) and offline Mermaid diagrams.
+- Reader and source editor with Markdown highlighting, line numbers and
+  soft wrap; in-document search; contents panel; notes folders with
+  links between notes.
+- Crash recovery, atomic saves and round-trip fidelity: saving writes back
+  exactly what you wrote.
+- Three themes (dark, AMOLED, warm-cream light), eight languages, PDF export.
+- Private by design: no ads, no account, no analytics, no internet permission.
+- Contact links updated: email, GitHub issues, X, portfolio and
+  Buy Me a Coffee (Settings → Feedback).
+
+[Unreleased]: https://github.com/SudiptoKumar/read.me/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/SudiptoKumar/read.me/releases/tag/v1.0.0

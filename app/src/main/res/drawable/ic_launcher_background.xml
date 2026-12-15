@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive-icon background: solid ink navy #14213D, the read.me Logo A tile colour,
+     full-bleed (Android masks the corners). The cream page + coral dot foreground sits on it. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#14213D" />
+</shape>

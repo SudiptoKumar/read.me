@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary_background">#2C2C2B</color>
+
+    <!-- Splash colours — FIXED brand-dark for BOTH system appearances (no -night divergence). The
+         app defaults to Dark and Dark is the brand identity (launcher-icon tile #14213D, welcome
+         wordmark), so the splash is one coherent brand-dark launcher→splash→app entry and there is
+         no system-light→dark-app first-frame palette handoff. These are the pre-Compose "token
+         layer" for window chrome, resolved before any app code runs (Safeguard 4 — no inline hex
+         in the AVD/theme). -->
+    <color name="splash_background">#14213D</color>
+    <color name="splash_glyph">#FAF6EE</color>
+    <color name="splash_lines">#FAF6EE</color>
+    <color name="splash_fold">#E2D6C0</color>
+    <color name="splash_dot">#EE6C4F</color>
+</resources>

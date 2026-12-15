@@ -1,0 +1,36 @@
+# Gradle / Android build outputs
+.gradle/
+build/
+app/build/
+*/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local configuration (SDK path, signing secrets — never commit)
+local.properties
+keystore.properties
+
+# Signing keys — never commit
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+
+# IDE / editor
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Generated / misc
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+out/
+screenshots/marketing/

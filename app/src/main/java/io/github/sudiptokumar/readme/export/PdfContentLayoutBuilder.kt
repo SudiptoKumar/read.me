@@ -1,0 +1,633 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 pleree
+
+package io.github.sudiptokumar.readme.export
+
+import android.content.Context
+import android.content.res.Resources
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.text.Spanned
+import android.util.Size
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.compose.ui.graphics.toArgb
+import io.github.sudiptokumar.readme.R
+import io.github.sudiptokumar.readme.domain.markdown.MERMAID_LANGUAGE
+import io.github.sudiptokumar.readme.domain.markdown.ReaderWords
+import io.github.sudiptokumar.readme.domain.markdown.fenceLanguage
+import io.github.sudiptokumar.readme.domain.markdown.isFrontmatter
+import io.github.sudiptokumar.readme.rendering.CodeHighlighter
+import io.github.sudiptokumar.readme.rendering.CodeHighlighting
+import io.github.sudiptokumar.readme.rendering.FencedCodeBlockEntry
+import io.github.sudiptokumar.readme.rendering.FrontmatterBlockEntry
+import io.github.sudiptokumar.readme.rendering.SearchHighlight
+import io.github.sudiptokumar.readme.ui.theme.FontSets
+import io.github.sudiptokumar.readme.ui.theme.ReadMeColorScheme
+import io.github.sudiptokumar.readme.ui.theme.ReadMeTypography
+import io.noties.markwon.Markwon
+import io.noties.markwon.ext.latex.JLatexAsyncDrawableSpan
+import io.noties.markwon.recycler.MarkwonAdapter
+import org.commonmark.node.FencedCodeBlock
+import kotlin.reflect.KClass
+
+/**
+ * Parse [content] ONCE and return its top-level Markdown blocks as standalone (unlinked) nodes.
+ * Unlinking detaches each block from its siblings/parent so rendering a node touches only its own
+ * subtree (mirrors the per-block isolation the previous per-page re-parse produced). Parsing once
+ * and reusing this list across both streaming passes avoids re-parsing the whole document on every
+ * page draw. A top-level function (not a class member) so it adds no measurement/inflation surface
+ * to the builder; binding a returned node is a read-only render, hence reusing the list is idempotent.
+ */
+internal fun parseTopLevelBlocks(markwon: Markwon, content: String): List<org.commonmark.node.Node> {
+    // The reader's own tree (shared passes, and the NEW-11 depth fallback), so the PDF cannot diverge
+    // from the screen, except that a long paragraph is printed whole where the screen splits it (M-328).
+    val document = io.github.sudiptokumar.readme.rendering.ReaderTree.build(markwon, content, plain = false)
+    val nodes = buildList {
+        var node = document.firstChild
+        while (node != null) {
+            add(node)
+            node = node.next
+        }
+    }
+    nodes.forEach { it.unlink() }
+    return nodes
+}
+
+/**
+ * Top-level blocks for the active render mode: MARKDOWN parses as always; PLAIN builds
+ * the verbatim chunk tree — no parser runs, so the exported PDF matches the plain preview.
+ */
+internal fun topLevelBlocksForMode(
+    markwon: Markwon,
+    content: String,
+    renderMode: io.github.sudiptokumar.readme.domain.model.RenderMode,
+): List<org.commonmark.node.Node> {
+    if (renderMode != io.github.sudiptokumar.readme.domain.model.RenderMode.PLAIN) return parseTopLevelBlocks(markwon, content)
+    // No reader cap: the PDF paginates whole blocks, so a forced seam would leave half-empty pages, and
+    // it lays out off the main thread, so a long line is printed whole (S8-A61).
+    val document = io.github.sudiptokumar.readme.rendering.PlainTextBlocks.build(
+        content,
+        maxChunkLines = Int.MAX_VALUE,
+        maxLineChars = Int.MAX_VALUE,
+    )
+    val nodes = buildList {
+        var node = document.firstChild
+        while (node != null) {
+            add(node)
+            node = node.next
+        }
+    }
+    nodes.forEach { it.unlink() }
+    return nodes
+}
+
+/**
+ * Builds the off-screen content layout for PDF export: a vertical [LinearLayout] holding one view per
+ * top-level Markdown block, rendered with [palette] and measured at the page-content width.
+ *
+ * The RecyclerView-free path: parse via Markwon's plugin-aware parser, then for each top-level node
+ * instantiate the matching block entry (Prose/Table/FencedCode/Frontmatter) and create+bind its holder
+ * directly (MarkwonAdapter holders don't require a RecyclerView parent here). Mirrors the live preview's
+ * node→entry routing (notably YAML frontmatter → FrontmatterBlockEntry).
+ *
+ * **Streaming & memory bound:** an earlier approach measured the entire content tree at once, holding
+ * all block views alive for pagination + draw → OOM on large docs. The streaming path (forEachBlock,
+ * inflateMeasuredBlock) holds O(1) block views at a time via a type-pooled holder cache and processes
+ * the content in two passes: Pass 1 (measureBlockBounds) computes block bounds, Pass 2 (forEachBlock
+ * during draw) re-binds only blocks visible on that page. This bounds peak memory to a small constant
+ * regardless of document size.
+ *
+ * **Mermaid (M-70):** a ```mermaid block prints as the picture [diagram] draws for it, at the width
+ * of the panel it sits in, or as its source with the reader's caption when [diagram] gives none.
+ */
+internal class PdfContentLayoutBuilder(
+    private val context: Context,
+    // What a `<details>` without a `<summary>` prints: the renderer's, so the PDF matches the reader.
+    private val words: ReaderWords,
+    // M-136: the PDF has no scope, so the four TextMate languages are tokenised inline (export runs on IO).
+    private val codeHighlighter: CodeHighlighter? = null,
+    // M-70: draws a diagram synchronously, or null when it cannot. The default draws none.
+    private val diagram: (source: String, widthPx: Int) -> Bitmap? = { _, _ -> null },
+    // Issue #17: colours a Prism4j block over MAX_HIGHLIGHT_CHARS in full, inline like the TextMate ones.
+    private val prism4jHighlighter: CodeHighlighter? = null,
+    // S8-A89: the export's pictures (embedded, content:// and granted relative paths), or null for alt text only.
+    internal val pictures: PdfImageSource? = null,
+) {
+
+    /**
+     * Pool of reusable holders keyed by block type. Reusing holders (rebind per node) instead of
+     * re-inflating cuts GC churn and keeps peak memory O(types), typically 3-4 types.
+     * Keyed on the class itself, not its name: R8 gives unrelated classes the same short name (M-175).
+     */
+    private val holderPool = mutableMapOf<KClass<out org.commonmark.node.Node>, MarkwonAdapter.Holder>()
+
+    /** The colours of this export. A pooled holder keeps the colours it was made with: a change empties the pool. */
+    internal var palette: PdfPalette = PdfPalette.PRINT
+        set(value) {
+            if (value != field) holderPool.clear()
+            field = value
+        }
+
+    /**
+     * Test visibility: track the peak number of concurrently-live block views.
+     * Incremented when a block view is created/in-use, decremented on release.
+     * Used to verify the streaming architecture bounds memory to O(types).
+     */
+    private var currentLiveBlockViews = 0
+    private var peakLiveBlockViews = 0
+
+    /**
+     * M-70: what this export decided for each diagram, by source and width: the picture's size as the
+     * image view sees it, or `null` for "print the source". Every block is bound once to measure and
+     * again to draw, and both binds must take the same height, or the block draws at a height the page
+     * did not leave for it. Only the decision is kept, never the picture: a document's diagrams can be
+     * tens of megabytes each, and Pass 1 meets all of them before Pass 2 draws any.
+     * Cleared when Pass 1 starts, so each export asks afresh, and by [PdfExporter] when an export ends.
+     */
+    internal val diagrams = HashMap<Pair<String, Int>, Size?>()
+
+    /** Expose the peak for testing. */
+    fun getPeakLiveBlockViews(): Int = peakLiveBlockViews
+
+    /** Reset peak counter for a new export. */
+    fun resetPeakLiveBlockViews() {
+        peakLiveBlockViews = 0
+        currentLiveBlockViews = 0
+    }
+
+    /**
+     * Render every LaTeX async drawable SYNCHRONOUSLY for the off-screen export (covers both block
+     * `$$…$$` and inline `$$…$$` math — the inline span type extends [JLatexAsyncDrawableSpan]).
+     *
+     * On screen, JLatexMathPlugin builds each formula's bitmap on a background executor, then
+     * `invalidate()`s the (attached) TextView when it is ready. The export is fully synchronous and
+     * its TextViews are DETACHED (no window), so that callback never arrives — [AsyncDrawableSpan]
+     * then draws its replacement text, i.e. the raw `\frac{…}` source. We resolve each span here on
+     * the calling thread: `JLatexMathDrawable.builder(latex).build()` renders synchronously (it is
+     * exactly what the plugin's async loader calls), and feeding the result back via
+     * `AsyncDrawable.setResult(...)` flips `hasResult()` true so the existing span draws real math
+     * and reports its true size. Per-formula `runCatching` keeps a malformed formula from aborting
+     * the export — it simply retains its raw-text fallback (Safeguard 3).
+     *
+     * The textSize/color mirror the on-screen render: the body size in px at the reading scale
+     * (M-121 — before it, the maths ignored the scale here as it did on screen) and
+     * the export's own text colour (Safeguard 4).
+     */
+    private fun resolveLatexSynchronously(view: View, fontScale: Float) {
+        when (view) {
+            is ViewGroup ->
+                for (i in 0 until view.childCount) resolveLatexSynchronously(view.getChildAt(i), fontScale)
+            is TextView -> {
+                val spanned = view.text as? Spanned ?: return
+                val density = context.resources.displayMetrics.density
+                val textSizePx = ReadMeTypography.PROSE_BODY_FONT_SIZE_SP * density * fontScale
+                val resized = io.github.sudiptokumar.readme.rendering.resolveLatexSynchronously(
+                    spanned,
+                    textSizePx,
+                    palette.page.primaryText.toArgb(),
+                )
+                // M-181: the text was laid out with the placeholders' size, and the export reuses one
+                // view per block type, so a view that already laid out text keeps those line heights
+                // and the formula draws over its neighbours. Setting the text again lays it out with
+                // the formulas' real sizes. (On screen the plugin's own callback does this.)
+                if (resized) view.text = view.text
+            }
+        }
+    }
+
+    /** Pass 1 asks pictures for their size only; Pass 2 decodes the ones on the page being drawn. */
+    private var measuringPictures = false
+
+    /**
+     * Per-view print fix-ups, applied to the bound tree once before measure (EXPORT ONLY):
+     *  - Hide the interactive "Copy" button so it is never painted into the PDF (the
+     *    full-width dark code surface comes from the container background, so no width fix-up needed).
+     *  - Bound every code `TextView` to the printable text width via `maxWidth` so long
+     *    lines WRAP instead of clipping at the right margin. On screen `code_text` is
+     *    `wrap_content` inside a HorizontalScrollView (panning); print has no scrolling, so we cap the
+     *    width and the TextView wraps. Syntax highlight is span-based on the characters, so it is
+     *    preserved across the wrap for free. `maxWidth` = content width minus the code block's 20dp
+     *    horizontal margins (the inner scroll-view width); the TextView's own 12dp padding then insets
+     *    the text inside the dark surface, mirroring the left padding.
+     */
+    private fun applyPrintFixups(rootView: View, pageContentWidthPx: Int) {
+        val marginPx = CODE_BLOCK_HORIZONTAL_MARGIN_DP * context.resources.displayMetrics.density
+        val maxTextWidthPx = (pageContentWidthPx - 2 * marginPx).toInt()
+
+        // Depth-first walk applying fixups to every view
+        fun walkAndFix(view: View) {
+            when {
+                view.id == R.id.code_copy -> view.visibility = View.GONE
+                view.id == R.id.code_text && view is TextView && maxTextWidthPx > 0 ->
+                    view.maxWidth = maxTextWidthPx
+            }
+            if (view is ViewGroup) {
+                for (i in 0 until view.childCount) walkAndFix(view.getChildAt(i))
+            }
+        }
+        walkAndFix(rootView)
+    }
+
+    /** Create a holder (view container) for the given node type. */
+    private fun createHolderForNode(
+        node: org.commonmark.node.Node,
+        inflater: LayoutInflater,
+        parent: ViewGroup,
+        fontScale: Float,
+    ): io.noties.markwon.recycler.MarkwonAdapter.Holder {
+        val entry = when (node) {
+            is org.commonmark.ext.gfm.tables.TableBlock -> io.github.sudiptokumar.readme.rendering.TableBlockEntry(
+                context,
+                fontScale,
+                FontSets.DEFAULT,
+                palette.page,
+            )
+            is org.commonmark.node.FencedCodeBlock ->
+                fencedCodeEntry(context, node, fontScale, codeHighlighter, prism4jHighlighter, palette)
+            is io.github.sudiptokumar.readme.rendering.PlainTextChunk ->
+                // Plain-text chunk: literal verbatim, prose typography, print colors.
+                plainTextEntry(context, fontScale, palette.page)
+            is io.github.sudiptokumar.readme.domain.markdown.FootnoteDefinitionBlock ->
+                // Footnote definition. The PDF has its own dispatch, so a node type added
+                // to the reader and not to this `when` silently prints as something else.
+                footnoteEntry(context, fontScale, palette.page)
+            else -> {
+                // Default prose entry for headings, paragraphs, lists, blockquotes, etc.
+                io.github.sudiptokumar.readme.rendering.ProseBlockEntry(
+                    context,
+                    words,
+                    fontScale,
+                    FontSets.DEFAULT,
+                    SearchHighlight(),
+                    palette.page,
+                )
+            }
+        }
+        return entry.createHolder(inflater, parent)
+    }
+
+    /** Bind a node to its corresponding holder. */
+    @Suppress("UNCHECKED_CAST")
+    private fun bindHolderForNode(
+        node: org.commonmark.node.Node,
+        markwon: Markwon,
+        holder: io.noties.markwon.recycler.MarkwonAdapter.Holder,
+        fontScale: Float,
+        pageContentWidthPx: Int,
+    ) {
+        when (node) {
+            is org.commonmark.ext.gfm.tables.TableBlock -> {
+                val entry = io.github.sudiptokumar.readme.rendering.TableBlockEntry(
+                    context,
+                    fontScale,
+                    FontSets.DEFAULT,
+                    palette.page,
+                )
+                entry.bindHolder(
+                    markwon,
+                    holder as io.github.sudiptokumar.readme.rendering.TableBlockEntry.Holder,
+                    node,
+                )
+            }
+            is org.commonmark.node.FencedCodeBlock -> {
+                val fenced = holder as FencedCodeBlockEntry.Holder
+                // The pooled holder may have printed a diagram or its caption last, and the front-matter
+                // card hides neither itself: reset first, as the reader's router does (M-120).
+                fenced.resetMermaid()
+                val entry =
+                    fencedCodeEntry(context, node, fontScale, codeHighlighter, prism4jHighlighter, palette)
+                if (entry is FencedCodeBlockEntry && fenceLanguage(node.info) == MERMAID_LANGUAGE) {
+                    // The block is measured at the full content width (its layout margins only space it
+                    // from its neighbours), but the panel is only DIAGRAM_MAX_WIDTH_FRACTION of that, so the
+                    // picture is drawn for the panel's width less the image's padding (M-70).
+                    val insetPx = DIAGRAM_PADDING_DP * context.resources.displayMetrics.density
+                    val panelMaxWidthPx = (pageContentWidthPx * DIAGRAM_MAX_WIDTH_FRACTION).toInt()
+                    val key = node.literal.orEmpty() to (panelMaxWidthPx - 2 * insetPx).toInt()
+                    val picture = diagrams.printedDiagram(key, context.resources, diagram)
+                    entry.bindDiagram(markwon, fenced, node, picture)
+                    // No picture: the source prints and the image stays gone, so there is no panel to fit.
+                    if (picture != null) fenced.fitDiagramPanel(panelMaxWidthPx, pageContentWidthPx)
+                } else {
+                    entry.bindHolder(markwon, fenced, node)
+                }
+            }
+            is io.github.sudiptokumar.readme.rendering.PlainTextChunk -> plainTextEntry(context, fontScale, palette.page).bindHolder(
+                markwon,
+                holder as io.github.sudiptokumar.readme.rendering.PlainTextBlockEntry.Holder,
+                node,
+            )
+            is io.github.sudiptokumar.readme.domain.markdown.FootnoteDefinitionBlock ->
+                footnoteEntry(context, fontScale, palette.page).bindHolder(
+                    markwon,
+                    holder as io.github.sudiptokumar.readme.rendering.FootnoteBlockEntry.Holder,
+                    node,
+                )
+            else -> {
+                val entry = io.github.sudiptokumar.readme.rendering.ProseBlockEntry(
+                    context,
+                    words,
+                    fontScale,
+                    FontSets.DEFAULT,
+                    SearchHighlight(),
+                    palette.page,
+                )
+                entry.bindHolder(
+                    markwon,
+                    holder as io.github.sudiptokumar.readme.rendering.ProseBlockEntry.Holder,
+                    node,
+                )
+            }
+        }
+    }
+
+    /**
+     * Streaming Pass 1: Measure block bounds WITHOUT holding all views in memory.
+     * Iterates each pre-parsed top-level block, inflates/measures/releases it, and returns the
+     * (top, bottom) Y-bounds for each block relative to a root LinearLayout at y=0.
+     *
+     * @param markwon The Markwon renderer
+     * @param nodes Pre-parsed top-level blocks (see [parseTopLevelBlocks])
+     * @param pageContentWidthPx Page content width (exactly)
+     * @param fontScale Font scale multiplier
+     * @return List of (top, bottom) Y-bounds in pixels for each top-level block
+     */
+    fun measureBlockBounds(
+        markwon: Markwon,
+        nodes: List<org.commonmark.node.Node>,
+        pageContentWidthPx: Int,
+        fontScale: Float,
+    ): List<Pair<Int, Int>> {
+        val bounds = mutableListOf<Pair<Int, Int>>()
+        var currentY = 0
+        diagrams.clear() // A new export: Pass 1 always runs first.
+        measuringPictures = true
+        try {
+            // Replicate vertical LinearLayout stacking: each child's top/bottom includes its layout
+            // margins (LinearLayout does not collapse margins). Omitting them would lose the inter-block
+            // spacing the on-screen path has and shift every block, breaking print fidelity + pagination.
+            forEachBlock(ParseSpec(markwon, nodes, pageContentWidthPx, fontScale)) { _, _, blockView ->
+                val lp = blockView.layoutParams as? ViewGroup.MarginLayoutParams
+                val topMargin = lp?.topMargin ?: 0
+                val bottomMargin = lp?.bottomMargin ?: 0
+                val top = currentY + topMargin
+                val bottom = top + blockView.measuredHeight
+                bounds.add(top to bottom)
+                currentY = bottom + bottomMargin
+            }
+        } finally {
+            measuringPictures = false
+        }
+        return bounds
+    }
+
+    /**
+     * Streaming core: Iterate the pre-parsed top-level [ParseSpec.nodes]: inflate via pooled
+     * holder, bind, apply print fixups, resolve LaTeX, measure, invoke [action] with the measured
+     * view, and release (pool the holder for reuse). One view is live at a time; the pool keeps peak
+     * memory O(types). Nodes are parsed+unlinked once up front ([parseTopLevelBlocks]) and reused
+     * across passes, so this never re-parses — binding a node is idempotent (read-only render).
+     *
+     * @param spec Pre-parsed blocks + render inputs
+     * @param inflateOnly If non-null, only these block indices are inflated/measured (the draw pass
+     *   passes the blocks on the current page → ~one inflation per block, not per page)
+     * @param action Callback invoked for each measured block: (index, node, view) -> Unit
+     */
+
+    /**
+     * Stable inputs for one streaming render pass over pre-parsed blocks (keeps call sites small).
+     */
+    class ParseSpec(
+        val markwon: Markwon,
+        val nodes: List<org.commonmark.node.Node>,
+        val pageContentWidthPx: Int,
+        val fontScale: Float,
+    )
+
+    fun forEachBlock(
+        spec: ParseSpec,
+        inflateOnly: Set<Int>? = null,
+        action: (index: Int, node: org.commonmark.node.Node, view: View) -> Unit,
+    ) {
+        val inflater = LayoutInflater.from(context)
+        for ((index, node) in spec.nodes.withIndex()) {
+            if (inflateOnly != null && index !in inflateOnly) continue
+            val blockView =
+                inflateMeasuredBlock(spec.markwon, node, inflater, spec.pageContentWidthPx, spec.fontScale)
+            action(index, node, blockView)
+            releaseBlockView(node)
+        }
+    }
+
+    /**
+     * Streaming primitive: Create a holder for a single node (reusing the pool), bind it,
+     * apply print fixups and resolve LaTeX, measure, and return the measured view ready to draw or inspect.
+     *
+     * @param markwon The Markwon renderer
+     * @param node The Markdown node to render
+     * @param inflater LayoutInflater for creating views
+     * @param pageContentWidthPx Page content width (exactly)
+     * @param fontScale Font scale multiplier
+     * @return A single measured block view
+     */
+    fun inflateMeasuredBlock(
+        markwon: Markwon,
+        node: org.commonmark.node.Node,
+        inflater: LayoutInflater,
+        pageContentWidthPx: Int,
+        fontScale: Float,
+    ): View {
+        // Increment live-view counter for testing
+        currentLiveBlockViews++
+        peakLiveBlockViews = maxOf(peakLiveBlockViews, currentLiveBlockViews)
+
+        // Create or reuse a holder for this block type
+        val typeKey = node::class
+        val holder = if (holderPool.containsKey(typeKey)) {
+            holderPool[typeKey]!!
+        } else {
+            // Dummy parent for holder creation (transient, not actually attached)
+            val parent = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                )
+            }
+            val newHolder = createHolderForNode(node, inflater, parent, fontScale)
+            holderPool[typeKey] = newHolder
+            newHolder
+        }
+
+        // Bind the node to the holder
+        runCatching { bindHolderForNode(node, markwon, holder, fontScale, pageContentWidthPx) }
+            .onFailure { e -> android.util.Log.w("PdfExporter", "Failed to bind block: ${e.message}") }
+
+        // Apply print fixups and resolve LaTeX
+        applyPrintFixups(holder.itemView, pageContentWidthPx)
+        resolveLatexSynchronously(holder.itemView, fontScale)
+        pictures?.printPictures(
+            holder.itemView,
+            pageContentWidthPx,
+            pageTextHeightFor(pageContentWidthPx),
+            measuringPictures,
+        )
+
+        // Measure the holder's view
+        val widthMeasureSpec = View.MeasureSpec.makeMeasureSpec(
+            pageContentWidthPx,
+            View.MeasureSpec.EXACTLY,
+        )
+        val heightMeasureSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        holder.itemView.measure(widthMeasureSpec, heightMeasureSpec)
+        holder.itemView.layout(0, 0, pageContentWidthPx, holder.itemView.measuredHeight)
+
+        return holder.itemView
+    }
+
+    /**
+     * Release a block view back to its holder pool (detach from any parent, making it ready for reuse).
+     * This is a soft reset; the next forEachBlock/inflateMeasuredBlock will rebind the holder to a new node.
+     * Decrements the live-view counter for testing.
+     */
+    private fun releaseBlockView(node: org.commonmark.node.Node) {
+        currentLiveBlockViews--
+        val typeKey = node::class
+        holderPool[typeKey]?.let { holder ->
+            (holder.itemView.parent as? ViewGroup)?.removeView(holder.itemView)
+        }
+    }
+
+    companion object {
+        // Horizontal margin of the code block layout (adapter_code_block.xml), used to bound the
+        // printable code-text width for line wrapping.
+        private const val CODE_BLOCK_HORIZONTAL_MARGIN_DP = 20f
+
+        // Padding of the Mermaid image inside the panel (adapter_code_block.xml `mermaid_image`).
+        private const val DIAGRAM_PADDING_DP = 12f
+
+        // A printed diagram is at most this share of the text width (a full-width one looks oversized).
+        private const val DIAGRAM_MAX_WIDTH_FRACTION = 0.6f
+    }
+}
+
+/**
+ * Print-styled entry for a fenced block: YAML frontmatter → the metadata card, everything else →
+ * a code block entry, which the builder binds as a diagram for a ```mermaid block (M-70). Both
+ * extend `MarkwonAdapter.Entry<FencedCodeBlock, FencedCodeBlockEntry.Holder>`, mirroring the live
+ * preview's ConditionalCodeBlockEntry.
+ *
+ * Top-level and shared by the create + bind dispatch: the selection used to be spelled out twice,
+ * so the two could drift into creating one holder and binding another.
+ */
+@Suppress("LongParameterList") // The block's inputs, the two highlighters and the export's colours.
+private fun fencedCodeEntry(
+    context: Context,
+    node: FencedCodeBlock,
+    fontScale: Float,
+    codeHighlighter: CodeHighlighter?,
+    prism4jHighlighter: CodeHighlighter?,
+    palette: PdfPalette,
+): MarkwonAdapter.Entry<FencedCodeBlock, FencedCodeBlockEntry.Holder> {
+    return if (node.isFrontmatter()) {
+        FrontmatterBlockEntry(context, fontScale, FontSets.DEFAULT, palette.page)
+    } else {
+        FencedCodeBlockEntry(
+            context,
+            fontScale,
+            FontSets.DEFAULT,
+            palette.code,
+            highlighting = codeHighlighter?.let { CodeHighlighting(it, scope = null, prism4jHighlighter) },
+        )
+    }
+}
+
+/**
+ * M-70: the picture to print for the diagram [key], or `null` to print its source. The first ask of an
+ * export (Pass 1) draws it with [diagram] and records only the decision in this memo: the picture's
+ * size as the image view sees it, or `null`. A later ask follows that decision: the source again, or
+ * the picture drawn again (the renderer's cache usually has it, and Mermaid draws the same source the
+ * same way). If it cannot be had a second time, an empty picture of the recorded size stands in, never
+ * the source, whose height differs: the block keeps the height the page left for it.
+ *
+ * Top-level, as [footnoteEntry] is, so the builder class does not trip detekt's TooManyFunctions.
+ */
+private fun MutableMap<Pair<String, Int>, Size?>.printedDiagram(
+    key: Pair<String, Int>,
+    resources: Resources,
+    diagram: (source: String, widthPx: Int) -> Bitmap?,
+): Drawable? {
+    if (key !in this) {
+        val picture = diagram(key.first, key.second)?.let { BitmapDrawable(resources, it) }
+        this[key] = picture?.let { Size(it.intrinsicWidth, it.intrinsicHeight) }
+        return picture
+    }
+    val size = this[key] ?: return null
+    return diagram(key.first, key.second)?.let { BitmapDrawable(resources, it) }
+        ?: GradientDrawable().apply {
+            setColor(Color.TRANSPARENT)
+            setSize(size.width, size.height)
+        }
+}
+
+/**
+ * M-70, PDF only: sizes the diagram panel (the image with its padding) to its picture, centred in the
+ * card, never wider than [maxWidthPx] nor so tall that the block (with its own margins) outgrows one
+ * page's text height, with the aspect ratio kept and no upscaling. The reader's layout (match_parent,
+ * full width) is untouched; the params are set on every diagram bind, so a pooled holder carries nothing
+ * over. Top-level, as [footnoteEntry] is, so the builder class does not trip detekt's TooManyFunctions.
+ */
+private fun FencedCodeBlockEntry.Holder.fitDiagramPanel(maxWidthPx: Int, pageContentWidthPx: Int) {
+    val lp = itemView.layoutParams as? ViewGroup.MarginLayoutParams
+    val blockMarginsPx = (lp?.topMargin ?: 0) + (lp?.bottomMargin ?: 0)
+    // The page's text height from the exporter's own page constants, as its width is.
+    val pageTextHeightPx = pageContentWidthPx * PdfExporter.PAGE_CONTENT_HEIGHT_PT / PdfExporter.PAGE_CONTENT_WIDTH_PT
+    mermaidImage.fitImage(maxWidthPx, pageTextHeightPx - blockMarginsPx)
+}
+
+private fun ImageView.fitImage(maxWidthPx: Int, maxHeightPx: Int) {
+    layoutParams = FrameLayout.LayoutParams(
+        ViewGroup.LayoutParams.WRAP_CONTENT,
+        ViewGroup.LayoutParams.WRAP_CONTENT,
+        Gravity.CENTER_HORIZONTAL,
+    )
+    adjustViewBounds = true
+    maxWidth = maxWidthPx
+    maxHeight = maxHeightPx
+}
+
+/**
+ * Print-styled footnote entry — shared by the builder's create + bind dispatch, so the
+ * printed note matches the screen. Top-level so the builder class does not gain a member and trip
+ * detekt's TooManyFunctions threshold (the item-2 precedent).
+ *
+ * The back-link arrow is drawn but inert on paper — there is no list to scroll — which is the same
+ * thing that happens to every other tappable span in an exported PDF.
+ */
+private fun footnoteEntry(context: android.content.Context, fontScale: Float, scheme: ReadMeColorScheme) =
+    io.github.sudiptokumar.readme.rendering.FootnoteBlockEntry(
+        context,
+        fontScale,
+        FontSets.DEFAULT,
+        scheme,
+        SearchHighlight(),
+    )
+
+/** Print-styled plain-text entry — shared by the builder's create + bind dispatch. */
+private fun plainTextEntry(context: android.content.Context, fontScale: Float, scheme: ReadMeColorScheme) =
+    io.github.sudiptokumar.readme.rendering.PlainTextBlockEntry(
+        context,
+        fontScale,
+        FontSets.DEFAULT,
+        SearchHighlight(),
+        scheme,
+    )
