@@ -141,13 +141,6 @@ android {
         // (the renderer inflates real TextViews/RecyclerView and bundled OFL fonts).
         unitTests {
             isIncludeAndroidResources = true
-            all {
-                // Print the assertion detail (expected vs actual) in CI logs.
-                testLogging {
-                    events("failed")
-                    exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
-                }
-            }
         }
     }
 }
@@ -635,4 +628,12 @@ val testLargeDocumentDebug by tasks.registering(Test::class) {
     useJUnit { includeCategories("io.github.sudiptokumar.readme.testing.LargeDocumentSuite") }
     maxHeapSize = "356m"
     forkEvery = 1
+}
+
+// Print the assertion detail (expected vs actual) for failed tests in CI logs.
+tasks.withType<Test>().configureEach {
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
 }
