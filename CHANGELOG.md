@@ -10,6 +10,12 @@ read.me releases and are not listed here.
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-16
+
+- Deep blue is gone. The brand is now the logo's own colours everywhere:
+  charcoal, cream page and the coral dot — splash, launcher icon,
+  wordmark dot, buttons and accents in every theme.
+
 ## [1.0.2] - 2026-12-16
 
 - The loading animation is back: markdown lines morph into the read.me

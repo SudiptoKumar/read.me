@@ -71,8 +71,8 @@ class SplashResourcesTest {
         assertEquals("splash background must be fixed across appearances", dayBg, nightBg)
         assertEquals("splash glyph must be fixed across appearances", dayGlyph, nightGlyph)
 
-        // …and the fixed values are the Logo A palette (ink-navy bg + cream page).
-        assertEquals("splash background is Logo A ink navy", 0xFF14213D.toInt(), nightBg)
+        // …and the fixed values are the Logo A palette (charcoal bg + cream page).
+        assertEquals("splash background is Logo A charcoal", 0xFF2C2C2B.toInt(), nightBg)
         assertEquals("splash page is Logo A cream", 0xFFFAF6EE.toInt(), nightGlyph)
     }
 }

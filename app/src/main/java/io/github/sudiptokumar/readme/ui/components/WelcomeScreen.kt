@@ -133,7 +133,7 @@ private val RESERVED_RECENTS =
 
 /**
  * Welcome / start screen (shown when no file is open). Visual design per the
- * reference mockup: faint # markdown-heading serif watermark (upper third), purple-accent
+ * reference mockup: faint # markdown-heading serif watermark (upper third), coral-accent
  * serif wordmark, sparkle divider, subtitle, cream "Open file" button, recent files
  * list, footer. All colors from the token layer.
  */

@@ -55,11 +55,11 @@ android {
         applicationId = "io.github.sudiptokumar.readme"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
         // M-174: the release-prep date, bumped in the same edit as versionName. File content, never
         // the build clock or git, so every builder produces the same bytes. ReleasePrepDateTest fails if it is not later than the previous release.
-        val releasePrepDate = "2026-12-18"
+        val releasePrepDate = "2026-12-19"
         LocalDate.parse(releasePrepDate) // a malformed date fails the build
         buildConfigField("String", "RELEASE_PREP_DATE", "\"$releasePrepDate\"")
 

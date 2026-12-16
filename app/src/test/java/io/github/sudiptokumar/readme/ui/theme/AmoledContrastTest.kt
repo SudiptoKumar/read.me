@@ -13,7 +13,7 @@ import java.util.Locale
  * M-92 — the AMOLED contrast matrix: every foreground token reaches 7:1
  * (WCAG AAA) on every surface it can appear on, and the text on the accent reaches 7:1 on the accent.
  *
- * The one pair below the floor, the accent on the code-block surface (6.81:1), is not skipped: it is
+ * The one pair below the floor, the accent on the code-block surface (6.73:1), is not skipped: it is
  * an [EXCLUSIONS] entry with its reason, and [theExclusionIsStillNeeded] fails if it ever passes, so
  * the list cannot outlive the reason. The rule it encodes: the accent never paints inside a code block.
  */
@@ -68,11 +68,11 @@ class AmoledContrastTest {
     }
 
     /**
-     * The check is seen to fail: the accent Dark ships, `#8E7CD6`, on AMOLED's card is
+     * The check is seen to fail: a mid-tone accent, `#8E7CD6`, on AMOLED's card is
      * 5.66:1, and the checker must report exactly that.
      */
     @Test
-    fun theCheckRejectsDarksAccentOnTheAmoledCard() {
+    fun theCheckRejectsAMidToneAccentOnTheAmoledCard() {
         val failures = failures(AmoledColorScheme.copy(accent = Color(0xFF8E7CD6)))
         assertTrue(failures.toString(), "accent on secondarySurface is 5.66:1, below 7.0:1" in failures)
     }

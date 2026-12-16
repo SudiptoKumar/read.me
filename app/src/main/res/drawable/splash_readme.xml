@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Splash brand mark (Logo A), animated by splash_readme_anim.xml: three cream
      "markdown" lines are FULLY VISIBLE in the first frame, then lift and fade while
-     the cream document page with folded corner, ink lines and coral dot fades and
+     the cream document page with folded corner, charcoal lines and coral dot fades and
      settles in over them. The initial frame is never transparent: on devices where
      the AVD animation does not play, the user sees the static lines mark on the
-     ink-navy background, never a blank screen. Colours come only from named colour
+     charcoal background, never a blank screen. Colours come only from named colour
      resources (Safeguard 4). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"

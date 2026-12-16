@@ -65,7 +65,7 @@ class MainActivity : AppCompatActivity() {
         // (Theme.ReadMe.Splash) and then hands back to Theme.ReadMe. Presentation chrome only —
         // no save-path contact.
         // The animated mark is visible from its first frame (cream lines, never a blank
-        // navy screen even where the AVD does not play). Hold it briefly ONLY on a plain
+        // charcoal screen even where the AVD does not play). Hold it briefly ONLY on a plain
         // launcher start so the morph can play; opening a file or a share dismisses the
         // splash as soon as the first frame is ready. The hold is a fixed upper bound,
         // so the splash can never hang.

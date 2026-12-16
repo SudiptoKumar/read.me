@@ -6,7 +6,7 @@
     "editor.foreground": "#D0CBC4",
     "editorLineNumber.foreground": "#B4B4B4",
     "editor.lineHighlightBackground": "#3A3A39",
-    "editorCursor.foreground": "#79C0FF",
+    "editorCursor.foreground": "#EC7F61",
     "editor.selectionBackground": "#8A7322"
   },
   "tokenColors": [
