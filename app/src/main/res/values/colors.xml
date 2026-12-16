@@ -10,6 +10,7 @@
          in the AVD/theme). -->
     <color name="splash_background">#14213D</color>
     <color name="splash_glyph">#FAF6EE</color>
+    <color name="splash_lines">#FAF6EE</color>
     <color name="splash_fold">#E2D6C0</color>
     <color name="splash_dot">#EE6C4F</color>
 </resources>
