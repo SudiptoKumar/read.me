@@ -6,7 +6,6 @@ package io.github.sudiptokumar.readme
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.os.SystemClock
 import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
@@ -23,9 +22,6 @@ import io.github.sudiptokumar.readme.viewmodel.MarkdownViewModel
 import io.github.sudiptokumar.readme.viewmodel.NoteLinksViewModel
 import io.github.sudiptokumar.readme.viewmodel.NotesFoldersViewModel
 import io.github.sudiptokumar.readme.viewmodel.WelcomePromptsViewModel
-
-/** Bounded minimum the branded splash stays up so its lines→page morph plays. */
-private const val SPLASH_MIN_DISPLAY_MS = 900L
 
 /** Saved-state key: the Activity's current intent has already been handed to the app (M-139). */
 private const val KEY_INTENT_HANDLED = "io.github.sudiptokumar.readme.INTENT_HANDLED"
@@ -64,17 +60,11 @@ class MainActivity : AppCompatActivity() {
         // Install the system splash before super.onCreate so the OS draws the branded launch frame
         // (Theme.ReadMe.Splash) and then hands back to Theme.ReadMe. Presentation chrome only —
         // no save-path contact.
-        val splashScreen = installSplashScreen()
+        // No artificial hold: the splash shows the static Logo A mark only until the first
+        // frame is ready, then dismisses. (A held animated splash rendered as a blank navy
+        // screen on devices where the animation did not play.)
+        installSplashScreen()
         super.onCreate(savedInstanceState)
-        // Hold the splash for a brief, BOUNDED minimum so the lines→page morph actually plays before it
-        // dismisses. On a fast device first-frame-ready is near-instant, so without this the animation
-        // was imperceptible ("too quick / unfinished"). This is a fixed *upper bound*, not an
-        // indefinite gate: the condition becomes false after SPLASH_MIN_DISPLAY_MS regardless of app
-        // state, so the splash can never hang.
-        val splashStart = SystemClock.uptimeMillis()
-        splashScreen.setKeepOnScreenCondition {
-            SystemClock.uptimeMillis() - splashStart < SPLASH_MIN_DISPLAY_MS
-        }
         // Whether this process was launched to open a specific file (vs a plain launcher start).
         // Gates the stranded-WAL-slot dialog: auto-pop only on a launcher start, never on a file open.
         val launchedToOpenFile = isFileOpenIntent(intent)

@@ -79,7 +79,8 @@
     <string name="toolbar_read">Lesen</string>
     <string name="toolbar_edit">Bearbeiten</string>
     <string name="toolbar_more_actions">Weitere Aktionen</string>
-    <string name="toolbar_save_a_copy">Kopie speichern</string>
+    <string name="toolbar_save_copy_as_markdown">Kopie als Markdown (.md) speichern</string>
+    <string name="toolbar_save_copy_as_plain_text">Kopie als Text (.txt) speichern</string>
     <string name="toolbar_show_folder_pictures">Bilder aus diesem Ordner anzeigen</string>
     <string name="format_bold">Fett</string>
     <string name="format_italic">Kursiv</string>

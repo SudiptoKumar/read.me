@@ -1,0 +1,3 @@
+Fixed the blank blue screen when opening a file. The splash now shows the read.me logo briefly while the app loads, with no artificial delay.
+
+Save a copy now offers both formats: Markdown (.md) and plain text (.txt), whatever type the open file is.

@@ -78,7 +78,8 @@
     <string name="toolbar_read">阅读</string>
     <string name="toolbar_edit">编辑</string>
     <string name="toolbar_more_actions">更多操作</string>
-    <string name="toolbar_save_a_copy">另存副本</string>
+    <string name="toolbar_save_copy_as_markdown">另存副本为 Markdown (.md)</string>
+    <string name="toolbar_save_copy_as_plain_text">另存副本为文本 (.txt)</string>
     <string name="toolbar_show_folder_pictures">显示此文件夹中的图片</string>
     <string name="format_bold">粗体</string>
     <string name="format_italic">斜体</string>

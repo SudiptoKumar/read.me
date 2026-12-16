@@ -32,7 +32,7 @@ import org.robolectric.annotation.Config
  * title "More actions" (the fail-first test below).
  *
  * The keyboard-focus test is NOT a fail-first test and tests no app code: it passes without any,
- * because the popup window focuses its first item ("Save a copy") by itself. It guards that default,
+ * because the popup window focuses its first item ("Save copy as Markdown (.md)") by itself. It guards that default,
  * so a future change to the menu cannot silently lose it. There is no touch-mode check for the
  * reason in [useKeyboardMode].
  */
@@ -44,11 +44,19 @@ class OverflowMenuFocusTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @OptIn(ExperimentalComposeUiApi::class)
-    private fun show() {
+    private fun show(
+        onSaveCopyAsMarkdown: () -> Unit = {},
+        onSaveCopyAsPlainText: () -> Unit = {},
+    ) {
         lateinit var manager: InputModeManager
         composeRule.setContent {
             manager = LocalInputModeManager.current
-            CompositionLocalProvider(LocalMDColors provides DarkColorScheme) { ReadMeToolbar() }
+            CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
+                ReadMeToolbar(
+                    onSaveACopyAsMarkdown = onSaveCopyAsMarkdown,
+                    onSaveACopyAsPlainText = onSaveCopyAsPlainText,
+                )
+            }
         }
         composeRule.runOnIdle { manager.useKeyboardMode() }
     }
@@ -94,6 +102,23 @@ class OverflowMenuFocusTest {
     fun inKeyboardModeOpeningTheMenuFocusesSaveACopy() {
         show()
         openMenu()
-        composeRule.onNodeWithText("Save a copy").assertIsFocused()
+        composeRule.onNodeWithText("Save copy as Markdown (.md)").assertIsFocused()
+    }
+
+    /** Both save-copy formats are always offered, whatever the open file's type. */
+    @Test
+    fun menuOffersSaveCopyAsMarkdownAndPlainText() {
+        val picked = mutableListOf<String>()
+        show(
+            onSaveCopyAsMarkdown = { picked += "md" },
+            onSaveCopyAsPlainText = { picked += "txt" },
+        )
+        openMenu()
+        composeRule.onNodeWithText("Save copy as plain text (.txt)").performClick()
+        composeRule.waitForIdle()
+        openMenu()
+        composeRule.onNodeWithText("Save copy as Markdown (.md)").performClick()
+        composeRule.waitForIdle()
+        assertEquals(listOf("txt", "md"), picked)
     }
 }

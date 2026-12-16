@@ -80,7 +80,8 @@
     <string name="toolbar_read">Leggi</string>
     <string name="toolbar_edit">Modifica</string>
     <string name="toolbar_more_actions">Altre azioni</string>
-    <string name="toolbar_save_a_copy">Salva una copia</string>
+    <string name="toolbar_save_copy_as_markdown">Salva copia come Markdown (.md)</string>
+    <string name="toolbar_save_copy_as_plain_text">Salva copia come testo (.txt)</string>
     <string name="toolbar_show_folder_pictures">Mostra le immagini di questa cartella</string>
     <string name="format_bold">Grassetto</string>
     <string name="format_italic">Corsivo</string>

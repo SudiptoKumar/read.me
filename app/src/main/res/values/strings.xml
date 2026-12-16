@@ -171,8 +171,9 @@
     <string name="toolbar_edit">Edit</string>
     <!-- Toolbar overflow button and its menu title. Noun phrase: the menu of extra actions. -->
     <string name="toolbar_more_actions">More actions</string>
-    <!-- Toolbar overflow menu item: saves a copy of the open file to a new location. Verb phrase, menu item label. -->
-    <string name="toolbar_save_a_copy">Save a copy</string>
+    <!-- Toolbar overflow menu items: save a copy of the open file in the named format. Verb phrases, menu item labels; (.md)/(.txt) stay as written. -->
+    <string name="toolbar_save_copy_as_markdown">Save copy as Markdown (.md)</string>
+    <string name="toolbar_save_copy_as_plain_text">Save copy as plain text (.txt)</string>
     <!-- Toolbar overflow menu item, shown for a note with pictures in a folder not yet allowed. Menu item label. -->
     <string name="toolbar_show_folder_pictures">Show pictures from this folder</string>
 

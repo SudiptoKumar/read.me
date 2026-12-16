@@ -5,14 +5,13 @@
         <item name="android:windowBackground">@color/primary_background</item>
     </style>
 
-    <!-- Branded launch splash (AndroidX core SplashScreen API, path A). Background + animated icon
+    <!-- Branded launch splash (AndroidX core SplashScreen API, path A). Background + static icon
          are theme-resource attributes resolved before app code runs; the splash colours are fixed
          brand-dark in both system appearances (no -night divergence). postSplashScreenTheme hands
          back to Theme.ReadMe once the first frame is ready. -->
     <style name="Theme.ReadMe.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_readme_anim</item>
-        <item name="windowSplashScreenAnimationDuration">1000</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_readme</item>
         <item name="postSplashScreenTheme">@style/Theme.ReadMe</item>
     </style>
 </resources>

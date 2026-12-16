@@ -77,7 +77,8 @@ fun ReadMeToolbar(
     currentMode: ViewMode = ViewMode.READER,
     onModeSelected: (ViewMode) -> Unit = {},
     onSave: () -> Unit = {},
-    onSaveACopy: () -> Unit = {},
+    onSaveACopyAsMarkdown: () -> Unit = {},
+    onSaveACopyAsPlainText: () -> Unit = {},
     onClose: () -> Unit = {},
     onSearch: () -> Unit = {},
     onTOC: () -> Unit = {},
@@ -137,7 +138,7 @@ fun ReadMeToolbar(
                     onClick = onTOC,
                     enabled = !isSaving,
                 )
-                // Save (editor mode only). "Save a copy" stays in the overflow menu in both modes.
+                // Save (editor mode only). Save-copy-as stays in the overflow menu in both modes.
                 if (currentMode == ViewMode.EDITOR) {
                     ActionIcon(
                         icon = Icons.Outlined.Save,
@@ -180,9 +181,10 @@ fun ReadMeToolbar(
                         enabled = undoRedo.canRedo,
                     )
                 }
-                // Overflow menu (⋮) — hosts "Save a copy" + the .txt render toggle. Sits left of Close.
+                // Overflow menu (⋮) — hosts Save-copy-as (.md/.txt) + the .txt render toggle. Sits left of Close.
                 OverflowMenu(
-                    onSaveACopy = onSaveACopy,
+                    onSaveACopyAsMarkdown = onSaveACopyAsMarkdown,
+                    onSaveACopyAsPlainText = onSaveACopyAsPlainText,
                     enabled = !isSaving,
                     plainToggleLabel = plainToggleLabel,
                     onTogglePlainView = onTogglePlainView,
@@ -322,7 +324,7 @@ private fun PopupWindowTitle(title: String) {
 }
 
 /**
- * Toolbar overflow (⋮) menu. Owns its own expanded state; hosts "Save a copy" (Save-As) and — for
+ * Toolbar overflow (⋮) menu. Owns its own expanded state; hosts "Save copy as Markdown / plain text" (Save-As) and — for
  * `.txt` documents only ([plainToggleLabel] non-null) — the quiet render-mode toggle
  * ("View as Markdown" ⇄ "View as plain text"). A 42dp target / 22dp glyph to match the
  * neighbouring [ActionIcon]s; the menu anchors to it.
@@ -330,7 +332,8 @@ private fun PopupWindowTitle(title: String) {
 @Suppress("LongParameterList") // one optional item per parameter
 @Composable
 private fun OverflowMenu(
-    onSaveACopy: () -> Unit,
+    onSaveACopyAsMarkdown: () -> Unit,
+    onSaveACopyAsPlainText: () -> Unit,
     enabled: Boolean = true,
     plainToggleLabel: String? = null,
     onTogglePlainView: () -> Unit = {},
@@ -364,10 +367,17 @@ private fun OverflowMenu(
         ) {
             PopupWindowTitle(moreActions)
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.toolbar_save_a_copy)) },
+                text = { Text(stringResource(R.string.toolbar_save_copy_as_markdown)) },
                 onClick = {
                     expanded = false
-                    onSaveACopy()
+                    onSaveACopyAsMarkdown()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.toolbar_save_copy_as_plain_text)) },
+                onClick = {
+                    expanded = false
+                    onSaveACopyAsPlainText()
                 },
             )
             if (plainToggleLabel != null) {

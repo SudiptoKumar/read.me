@@ -749,16 +749,22 @@ fun MainScreen(
     // (baseName from the display name — a content-URI lastPathSegment is a doc ID like "msf:47".)
     // A .txt source suggests "Copy of <name>.txt" + text/plain: the copy keeps the
     // source's identity instead of silently pretending to be Markdown.
-    val launchSaveAs = {
+    // [asPlainText] null = keep the source's format (internal routes: read-only save, banners,
+    // dialogs); true/false = the overflow menu's explicit "Save copy as plain text (.txt)" /
+    // "Save copy as Markdown (.md)" choice, always offered whatever the source type. Only the
+    // suggested name + MIME differ — the document text written is the same either way, and
+    // adoption derives the render mode from the new file's extension.
+    val launchSaveAs = { asPlainText: Boolean? ->
         val baseName = currentDocument.value?.displayName
             ?.substringBeforeLast('.')
             ?.takeIf { it.isNotBlank() }
+        val plain = asPlainText ?: plainToggleAvailable.value
         // A never-saved document (M-91) is NOT a copy — there is no source file it could collide
         // with, and "Copy of Untitled.md" would be nonsense offered to someone naming their first
         // file. It suggests its own name instead. Everything else keeps the "Copy of" safeguard.
         if (currentDocument.value?.isUnsaved == true) {
-            saveAsLauncher.launch(NEW_DOCUMENT_NAME)
-        } else if (plainToggleAvailable.value) {
+            if (plain) saveAsPlainLauncher.launch("Untitled.txt") else saveAsLauncher.launch(NEW_DOCUMENT_NAME)
+        } else if (plain) {
             saveAsPlainLauncher.launch("Copy of ${baseName ?: "document"}.txt")
         } else {
             saveAsLauncher.launch("Copy of ${baseName ?: "document"}.md")
@@ -777,7 +783,7 @@ fun MainScreen(
     // allow editing, or save a copy. Every other document that cannot save in place goes to Save-As.
     val saveReadOnly = {
         val doc = currentDocument.value
-        if (transient.value && doc?.isUnsaved != true && doc?.notUtf8 != true) showEditChoice = true else launchSaveAs()
+        if (transient.value && doc?.isUnsaved != true && doc?.notUtf8 != true) showEditChoice = true else launchSaveAs(null)
     }
 
     // Documents that cannot be saved in place, so every Save routes to Save-As: a transient doc
@@ -874,7 +880,8 @@ fun MainScreen(
                         viewModel.saveFile() // S8-A90: asks first when another app's version is on disk
                     }
                 },
-                onSaveACopy = { launchSaveAs() },
+                onSaveACopyAsMarkdown = { launchSaveAs(false) },
+                onSaveACopyAsPlainText = { launchSaveAs(true) },
                 // Quiet .txt render toggle: item present only for .txt documents;
                 // label names the mode to switch TO. Viewing-only — never touches bytes.
                 plainToggleLabel = if (plainToggleAvailable.value) {
@@ -974,7 +981,7 @@ fun MainScreen(
                         TransientBanner(
                             text = stringResource(R.string.main_banner_not_utf8),
                             enabled = !writeInFlight.value, // M-149: the CLAIM, never FileLoadState.Saving
-                            onClick = { launchSaveAs() },
+                            onClick = { launchSaveAs(null) },
                         )
                     } else if (transient.value && !transientNoticeClosed.value) {
                         TransientBanner(
@@ -1342,7 +1349,7 @@ fun MainScreen(
                                 // DISCARD the text (Safeguard 1).
                                 if (savesOnlyAsCopy()) {
                                     returnAfterClose = false // the copy stays open; Back decides again
-                                    launchSaveAs()
+                                    launchSaveAs(null)
                                 } else {
                                     viewModel.saveAndClose()
                                 }
@@ -1370,7 +1377,7 @@ fun MainScreen(
                         },
                         onSaveCopy = {
                             showEditChoice = false
-                            launchSaveAs()
+                            launchSaveAs(null)
                         },
                         onDismiss = { showEditChoice = false },
                     )
@@ -1400,7 +1407,7 @@ fun MainScreen(
                     OverwriteChangedFileDialog(
                         onSaveACopy = {
                             viewModel.dismissOverwriteQuestion()
-                            launchSaveAs()
+                            launchSaveAs(null)
                         },
                         onOverwrite = {
                             viewModel.dismissOverwriteQuestion()
@@ -1462,7 +1469,7 @@ fun MainScreen(
                             // file. Otherwise the atomic save-then-open.
                             TextButton(onClick = {
                                 if (savesOnlyAsCopy()) {
-                                    launchSaveAs()
+                                    launchSaveAs(null)
                                 } else {
                                     viewModel.saveAndOpenPending()
                                 }

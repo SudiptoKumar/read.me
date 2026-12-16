@@ -10,6 +10,13 @@ read.me releases and are not listed here.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-16
+
+- Fixed the blank blue screen when opening a file: the splash no longer
+  holds on screen and shows the read.me logo while the app loads.
+- Save a copy now offers both formats in the menu: Markdown (.md) and
+  plain text (.txt), whatever type the open file is.
+
 ## [1.0.0] - 2026-12-16
 
 First release of read.me: the PilcrowMD Markdown reader (upstream v1.1.6)

@@ -79,7 +79,8 @@
     <string name="toolbar_read">पढ़ें</string>
     <string name="toolbar_edit">एडिट</string>
     <string name="toolbar_more_actions">अधिक कार्यवाहियां</string>
-    <string name="toolbar_save_a_copy">कॉपी सेव करें</string>
+    <string name="toolbar_save_copy_as_markdown">कॉपी Markdown (.md) के रूप में सेव करें</string>
+    <string name="toolbar_save_copy_as_plain_text">कॉपी टेक्स्ट (.txt) के रूप में सेव करें</string>
     <string name="toolbar_show_folder_pictures">इस फ़ोल्डर की तस्वीरें दिखाएं</string>
     <string name="format_bold">बोल्ड</string>
     <string name="format_italic">इटैलिक</string>
