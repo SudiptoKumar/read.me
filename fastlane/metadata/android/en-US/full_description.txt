@@ -50,7 +50,6 @@ read.me opens .md, .markdown and .txt files. No sign-up, no ads. Just the cleane
 
 CONTACT
 
-- Email: karn.sudipto@gmail.com
 - GitHub: https://github.com/SudiptoKumar/read.me
 - X: https://x.com/SudiptoKarn
 - Portfolio: https://sudiptokumar.vercel.app

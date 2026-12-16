@@ -194,8 +194,6 @@
     <string name="settings_pdf_colors">Schema colori PDF</string>
     <string name="settings_pdf_colors_light">Usa il tema chiaro per la stampa</string>
     <string name="settings_pdf_colors_theme">Usa il tema dell\'app</string>
-    <string name="settings_email_us">Scrivici</string>
-    <string name="settings_email_us_summary">Segnala un bug o richiedi una nuova funzionalità</string>
     <string name="settings_report_issue">Segnala un problema su GitHub</string>
     <string name="settings_report_issue_summary">Apri nel browser</string>
     <string name="settings_rate">Valuta read.me</string>
@@ -229,7 +227,6 @@
     <string name="licenses_text_unavailable">Testo della licenza non disponibile: vedi LICENSES.md</string>
     <string name="licenses_unknown">Sconosciuto</string>
     <string name="store_rating_ask">Una valutazione su Google Play aiuta altre persone a trovare l\'app e la mantiene gratuita.</string>
-    <string name="contact_no_email_app">Nessuna app email trovata. Scrivi a %1$s</string>
     <string name="contact_no_browser">Nessun browser trovato. L\'indirizzo è %1$s</string>
     <string name="render_code_copy">Copia</string>
     <string name="render_code_copied">Copiato</string>

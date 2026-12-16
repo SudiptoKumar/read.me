@@ -31,6 +31,14 @@ class SplashResourcesTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     @Test
+    fun animatedSplashIconInflates() {
+        assertNotNull(
+            "splash_readme_anim (AVD) should inflate",
+            context.getDrawable(R.drawable.splash_readme_anim),
+        )
+    }
+
+    @Test
     fun staticSplashVectorInflates() {
         assertNotNull(
             "splash_readme (vector) should inflate",

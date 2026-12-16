@@ -20,8 +20,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * S8-A30: all switches sit together, with no "Rendering" heading; Feedback has one "Email us"
- * entry (subtitle "Tell us what to build") and no separate feature-request card.
+ * S8-A30: all switches sit together, with no "Rendering" heading; Feedback starts with
+ * "Report an issue on GitHub" and shows no direct email entry.
  *
  * Positions are read from layout, so the order is checked without scrolling, and the viewport is
  * tall enough that nothing is left uncomposed.
@@ -61,10 +61,9 @@ class SettingsTidyTest {
     }
 
     @Test
-    fun `there is no separate feature request card, Email us carries the words`() {
+    fun `feedback has no email entry, report issue comes before follow on X`() {
         setSettings()
-        composeRule.onAllNodesWithText("Tell us what to build").assertCountEquals(1)
-        composeRule.onAllNodesWithText("karn.sudipto@gmail.com", substring = true).assertCountEquals(0)
-        assertTrue(top("Email us") < top("Report an issue on GitHub"))
+        composeRule.onAllNodesWithText("Email us").assertCountEquals(0)
+        assertTrue(top("Report an issue on GitHub") < top("Follow on X"))
     }
 }

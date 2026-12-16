@@ -194,8 +194,6 @@
     <string name="settings_pdf_colors">Colores del PDF</string>
     <string name="settings_pdf_colors_light">Modo claro al imprimir</string>
     <string name="settings_pdf_colors_theme">Usar el tema de la app</string>
-    <string name="settings_email_us">Escríbenos</string>
-    <string name="settings_email_us_summary">Dinos qué construir</string>
     <string name="settings_report_issue">Notificar un problema en GitHub</string>
     <string name="settings_report_issue_summary">Se abre en tu navegador</string>
     <string name="settings_rate">Calificar read.me</string>
@@ -229,7 +227,6 @@
     <string name="licenses_text_unavailable">Texto de la licencia no disponible: consulta LICENSES.md</string>
     <string name="licenses_unknown">Desconocido</string>
     <string name="store_rating_ask">Una calificación en Google Play ayuda a otros a encontrarla y mantiene viva esta app gratuita.</string>
-    <string name="contact_no_email_app">No se encontró ninguna app de correo. Escribe a %1$s</string>
     <string name="contact_no_browser">No se encontró ningún navegador. La dirección es %1$s</string>
     <string name="render_code_copy">Copiar</string>
     <string name="render_code_copied">Copiado</string>

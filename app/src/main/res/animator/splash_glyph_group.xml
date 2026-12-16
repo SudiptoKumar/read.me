@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo A page settles in with a gentle overshoot scale (pivot = canvas centre). -->
+<set xmlns:android="http://schemas.android.com/apk/res/android">
+    <objectAnimator
+        android:propertyName="scaleX"
+        android:valueFrom="0.72"
+        android:valueTo="1"
+        android:startOffset="250"
+        android:duration="450"
+        android:valueType="floatType"
+        android:interpolator="@android:anim/overshoot_interpolator" />
+    <objectAnimator
+        android:propertyName="scaleY"
+        android:valueFrom="0.72"
+        android:valueTo="1"
+        android:startOffset="250"
+        android:duration="450"
+        android:valueType="floatType"
+        android:interpolator="@android:anim/overshoot_interpolator" />
+</set>

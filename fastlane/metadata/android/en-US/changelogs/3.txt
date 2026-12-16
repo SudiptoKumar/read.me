@@ -1,0 +1,3 @@
+The loading animation is back: markdown lines morph into the read.me logo when you open the app, and the splash is never a blank screen. Opening a file still goes straight to the document.
+
+Contact links now use GitHub issues and X instead of a direct email address.

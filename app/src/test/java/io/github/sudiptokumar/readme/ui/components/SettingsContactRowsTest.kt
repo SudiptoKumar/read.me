@@ -24,8 +24,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * M-392: the "Email us" and "Report an issue on GitHub" rows in the FEEDBACK section. Each row is
- * present, is announced as a button, and a tap calls its own callback and no other.
+ * M-392: the "Report an issue on GitHub" row in the FEEDBACK section is present, is announced
+ * as a button, and a tap calls its callback. No direct email row is shown anywhere.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
@@ -34,7 +34,6 @@ class SettingsContactRowsTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private var emailTaps = 0
     private var issueTaps = 0
     private val isButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
 
@@ -43,7 +42,6 @@ class SettingsContactRowsTest {
             CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
                 SettingsScreen(
                     appVersion = "1.0.0",
-                    onEmailUs = { emailTaps++ },
                     onReportIssue = { issueTaps++ },
                 )
             }
@@ -53,40 +51,15 @@ class SettingsContactRowsTest {
     @Test
     fun `contact rows show their title and subtitle`() {
         setSettings()
-        composeRule.onNodeWithText("Email us").performScrollTo().assertExists()
-        composeRule.onNodeWithText("Tell us what to build").performScrollTo().assertExists()
         composeRule.onNodeWithText("Report an issue on GitHub").performScrollTo().assertExists()
         composeRule.onNodeWithText("Opens in your browser").performScrollTo().assertExists()
-    }
-
-    @Test
-    fun `tapping Email us calls only onEmailUs`() {
-        setSettings()
-        composeRule.onNodeWithText("Email us").performScrollTo().performClick()
-        assertEquals(1, emailTaps)
-        assertEquals(0, issueTaps)
-    }
-
-    @Test
-    fun `tapping the email subtitle calls only onEmailUs`() {
-        setSettings()
-        composeRule.onNodeWithText("Tell us what to build").performScrollTo().performClick()
-        assertEquals(1, emailTaps)
-        assertEquals(0, issueTaps)
     }
 
     @Test
     fun `tapping Report an issue calls only onReportIssue`() {
         setSettings()
         composeRule.onNodeWithText("Report an issue on GitHub").performScrollTo().performClick()
-        assertEquals(0, emailTaps)
         assertEquals(1, issueTaps)
-    }
-
-    @Test
-    fun `email row is a button`() {
-        setSettings()
-        composeRule.onNode(hasClickAction() and isButton and hasText("Email us", substring = true)).assertExists()
     }
 
     @Test

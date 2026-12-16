@@ -10,6 +10,15 @@ read.me releases and are not listed here.
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-16
+
+- The loading animation is back: markdown lines morph into the read.me
+  logo when the app opens from the launcher. The first frame is always
+  visible, so the splash is never a blank screen, and opening a file
+  still goes straight to the document with no delay.
+- Contact links no longer show a direct email address anywhere: use
+  GitHub issues or X instead.
+
 ## [1.0.1] - 2026-12-16
 
 - Fixed the blank blue screen when opening a file: the splash no longer

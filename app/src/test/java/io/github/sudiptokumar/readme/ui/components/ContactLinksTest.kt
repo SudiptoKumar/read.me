@@ -19,7 +19,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowToast
 
 /**
- * M-392: the two Settings contact hand-offs. The application context is used on purpose: it is not an
+ * M-392: the Settings contact hand-off. The application context is used on purpose: it is not an
  * Activity, so a start without FLAG_ACTIVITY_NEW_TASK would be refused on a device.
  *
  * "Nothing handles the intent" is simulated with `checkActivities(true)`, which makes Robolectric
@@ -33,21 +33,6 @@ class ContactLinksTest {
     private fun startedIntent(): Intent? = shadowOf(app).nextStartedActivity
 
     @Test
-    fun `email us starts a SENDTO to the contact address with the subject in the URI`() {
-        openEmailUs(app)
-
-        val intent = startedIntent()
-        assertNotNull("no activity was started", intent)
-        assertEquals(Intent.ACTION_SENDTO, intent!!.action)
-        assertEquals("mailto:karn.sudipto@gmail.com?subject=read.me", intent.data.toString())
-        assertEquals("read.me", intent.getStringExtra(Intent.EXTRA_SUBJECT))
-        assertTrue(
-            "a non-Activity context needs FLAG_ACTIVITY_NEW_TASK",
-            (intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK) != 0,
-        )
-    }
-
-    @Test
     fun `report an issue starts a VIEW of the GitHub issue chooser`() {
         openIssueReport(app)
 
@@ -59,16 +44,6 @@ class ContactLinksTest {
             "a non-Activity context needs FLAG_ACTIVITY_NEW_TASK",
             (intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK) != 0,
         )
-    }
-
-    @Test
-    fun `email us with no email app shows the fallback toast and does not throw`() {
-        shadowOf(app).checkActivities(true)
-
-        openEmailUs(app)
-
-        assertNull("nothing should have started", startedIntent())
-        assertEquals("No email app found. Write to karn.sudipto@gmail.com", ShadowToast.getTextOfLatestToast())
     }
 
     @Test
@@ -87,13 +62,6 @@ class ContactLinksTest {
     /** A context whose system refuses the start, as a managed profile or restricted component does. */
     private class Refusing(base: Context) : ContextWrapper(base) {
         override fun startActivity(intent: Intent) = throw SecurityException("refused")
-    }
-
-    @Test
-    fun `email us the system refuses shows the fallback toast and does not throw`() {
-        openEmailUs(Refusing(app))
-
-        assertEquals("No email app found. Write to karn.sudipto@gmail.com", ShadowToast.getTextOfLatestToast())
     }
 
     @Test

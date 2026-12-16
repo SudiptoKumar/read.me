@@ -196,8 +196,6 @@
     <string name="settings_pdf_colors">Кольори PDF</string>
     <string name="settings_pdf_colors_light">Світлі для друку</string>
     <string name="settings_pdf_colors_theme">Як у темі застосунку</string>
-    <string name="settings_email_us">Напишіть нам</string>
-    <string name="settings_email_us_summary">Розкажіть, що створити</string>
     <string name="settings_report_issue">Повідомити про помилку на GitHub</string>
     <string name="settings_report_issue_summary">Відкриється у вашому браузері</string>
     <string name="settings_rate">Оцінити read.me</string>
@@ -231,7 +229,6 @@
     <string name="licenses_text_unavailable">Текст ліцензії недоступний: див. LICENSES.md</string>
     <string name="licenses_unknown">Невідомо</string>
     <string name="store_rating_ask">Оцінка в Google Play допомагає іншим знайти його й підтримує цей безкоштовний застосунок.</string>
-    <string name="contact_no_email_app">Поштовий застосунок не знайдено. Напишіть на %1$s</string>
     <string name="contact_no_browser">Браузер не знайдено. Адреса: %1$s</string>
     <string name="render_code_copy">Копіювати</string>
     <string name="render_code_copied">Скопійовано</string>

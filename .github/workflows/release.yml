@@ -129,7 +129,7 @@ jobs:
 
           Android 8.0+ · No ads, no account, no analytics, no internet permission.
           Free software under GPL-3.0-or-later; a rebranded fork of PilcrowMD by pleree (see README attribution).
-          Contact: karn.sudipto@gmail.com · https://x.com/SudiptoKarn"
+          Contact: https://github.com/SudiptoKumar/read.me/issues · https://x.com/SudiptoKarn"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" dist/* --clobber
           else

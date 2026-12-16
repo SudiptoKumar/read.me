@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Animated splash mark (~700ms): cream markdown lines (visible from frame one)
+     lift and fade while the Logo A page fades and settles in over them, with
+     overlap so no frame is ever blank. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/splash_readme">
+    <target
+        android:name="lines"
+        android:animation="@animator/splash_lines" />
+    <target
+        android:name="lines_group"
+        android:animation="@animator/splash_lines_group" />
+    <target
+        android:name="glyph"
+        android:animation="@animator/splash_glyph" />
+    <target
+        android:name="fold"
+        android:animation="@animator/splash_glyph" />
+    <target
+        android:name="page_lines"
+        android:animation="@animator/splash_glyph" />
+    <target
+        android:name="dot"
+        android:animation="@animator/splash_glyph" />
+    <target
+        android:name="glyph_group"
+        android:animation="@animator/splash_glyph_group" />
+</animated-vector>

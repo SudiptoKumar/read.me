@@ -49,7 +49,6 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.outlined.MailOutline
 import androidx.compose.material.icons.outlined.Nightlight
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.StarOutline
@@ -140,7 +139,6 @@ fun SettingsScreen(
     onRate: () -> Unit = {},
     onClose: () -> Unit = {},
     onOpenLicenses: () -> Unit = {},
-    onEmailUs: () -> Unit = {},
     onReportIssue: () -> Unit = {},
     onOpenX: () -> Unit = {},
     onOpenPortfolio: () -> Unit = {},
@@ -501,21 +499,6 @@ fun SettingsScreen(
 
         // ───────────── FEEDBACK ─────────────
         SectionLabel(stringResource(R.string.settings_section_feedback))
-        InfoCard(
-            leadingIcon = Icons.Outlined.MailOutline,
-            title = stringResource(R.string.settings_email_us),
-            subtitle = stringResource(R.string.settings_email_us_summary),
-            onClick = onEmailUs,
-            trailing = {
-                Icon(
-                    imageVector = Icons.Outlined.OpenInNew,
-                    contentDescription = null,
-                    tint = c.secondaryText,
-                    modifier = Modifier.size(20.dp),
-                )
-            },
-        )
-        CardGap()
         InfoCard(
             leadingIcon = Icons.Outlined.BugReport,
             title = stringResource(R.string.settings_report_issue),

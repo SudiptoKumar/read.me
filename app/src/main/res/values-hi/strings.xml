@@ -192,8 +192,6 @@
     <string name="settings_pdf_colors">PDF के रंग</string>
     <string name="settings_pdf_colors_light">प्रिंट के लिए हल्का</string>
     <string name="settings_pdf_colors_theme">ऐप की थीम जैसा</string>
-    <string name="settings_email_us">हमें ईमेल करें</string>
-    <string name="settings_email_us_summary">बताएं कि हमें क्या बनाना चाहिए</string>
     <string name="settings_report_issue">GitHub पर समस्या बताएं</string>
     <string name="settings_report_issue_summary">आपके ब्राउज़र में खुलता है</string>
     <string name="settings_rate">read.me को रेट करें</string>
@@ -227,7 +225,6 @@
     <string name="licenses_text_unavailable">लाइसेंस टेक्स्ट उपलब्ध नहीं है: LICENSES.md देखें</string>
     <string name="licenses_unknown">अज्ञात</string>
     <string name="store_rating_ask">Google Play पर रेटिंग दूसरों को इसे ढूंढने में मदद करती है और इस मुफ़्त ऐप को चालू रखती है.</string>
-    <string name="contact_no_email_app">कोई ईमेल ऐप नहीं मिला. इस पते पर लिखें: %1$s</string>
     <string name="contact_no_browser">कोई ब्राउज़र नहीं मिला. पता है: %1$s</string>
     <string name="render_code_copy">कॉपी करें</string>
     <string name="render_code_copied">कॉपी हो गया</string>

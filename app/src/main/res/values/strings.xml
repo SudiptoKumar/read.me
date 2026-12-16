@@ -421,11 +421,6 @@
     <string name="settings_pdf_colors_light">Light for printing</string>
     <!-- SettingsScreen: PDF colors choice: pages take the current app theme (verb phrase). -->
     <string name="settings_pdf_colors_theme">Match app theme</string>
-
-    <!-- SettingsScreen: card title that opens an email to the developer (verb phrase, imperative). -->
-    <string name="settings_email_us">Email us</string>
-    <!-- SettingsScreen: subtitle of the Email us card; ideas and questions go there (verb phrase, imperative). -->
-    <string name="settings_email_us_summary">Tell us what to build</string>
     <!-- SettingsScreen: card title that opens the GitHub issue form (verb phrase, imperative). -->
     <string name="settings_report_issue">Report an issue on GitHub</string>
     <!-- SettingsScreen: subtitle of the report-issue card; it opens a browser (sentence). -->
@@ -507,9 +502,6 @@
 
     <!-- StoreListing: the rating ask under the Rate card, shown on Settings and Welcome (sentence). -->
     <string name="store_rating_ask">A rating on Google Play helps others find it and keeps this free app going.</string>
-
-    <!-- ContactLinks: toast when no email app can open. %1$s is the developer's email address, which stays as written. -->
-    <string name="contact_no_email_app">No email app found. Write to %1$s</string>
     <!-- ContactLinks: toast when no browser can open. %1$s is the issue page address, shown as text. -->
     <string name="contact_no_browser">No browser found. The address is %1$s</string>
 

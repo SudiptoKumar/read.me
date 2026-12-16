@@ -190,8 +190,6 @@
     <string name="settings_pdf_colors">PDF 颜色</string>
     <string name="settings_pdf_colors_light">浅色(适合打印)</string>
     <string name="settings_pdf_colors_theme">跟随应用主题</string>
-    <string name="settings_email_us">给我们发邮件</string>
-    <string name="settings_email_us_summary">告诉我们该开发什么</string>
     <string name="settings_report_issue">在 GitHub 上报告问题</string>
     <string name="settings_report_issue_summary">在浏览器中打开</string>
     <string name="settings_rate">为 read.me 评分</string>
@@ -225,7 +223,6 @@
     <string name="licenses_text_unavailable">许可文本不可用：请参阅 LICENSES.md</string>
     <string name="licenses_unknown">未知</string>
     <string name="store_rating_ask">在 Google Play 上评分有助于更多人发现它，也能让这款免费应用持续发展。</string>
-    <string name="contact_no_email_app">未找到电子邮件应用。请写信至 %1$s</string>
     <string name="contact_no_browser">未找到浏览器。网址为 %1$s</string>
     <string name="render_code_copy">复制</string>
     <string name="render_code_copied">已复制</string>

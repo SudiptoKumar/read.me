@@ -1,31 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Splash brand mark (Logo A), static at rest: cream document page with folded corner,
-     ink lines and coral dot on the ink-navy background — the same mark as the launcher
-     icon. Deliberately NOT animated and never held: an animated splash whose initial
-     frame is transparent renders as a blank navy screen on devices where the animation
-     does not play. Colours come only from named colour resources (Safeguard 4). -->
+<!-- Splash brand mark (Logo A), animated by splash_readme_anim.xml: three cream
+     "markdown" lines are FULLY VISIBLE in the first frame, then lift and fade while
+     the cream document page with folded corner, ink lines and coral dot fades and
+     settles in over them. The initial frame is never transparent: on devices where
+     the AVD animation does not play, the user sees the static lines mark on the
+     ink-navy background, never a blank screen. Colours come only from named colour
+     resources (Safeguard 4). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <group android:name="glyph_group">
+    <group
+        android:name="glyph_group"
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.72"
+        android:scaleY="0.72">
         <path
             android:name="glyph"
             android:fillColor="@color/splash_glyph"
+            android:fillAlpha="0"
             android:pathData="M37,27H63.33L74,37.67V77.33Q74,80.33 71,80.33H37Q34,80.33 34,77.33V30Q34,27 37,27Z" />
         <path
             android:name="fold"
             android:fillColor="@color/splash_fold"
+            android:fillAlpha="0"
             android:pathData="M63.33,27L74,37.67H63.33Z" />
         <path
             android:name="page_lines"
             android:fillColor="@color/splash_background"
+            android:fillAlpha="0"
             android:pathData="M40.67,44.33h26.66v3.67H40.67Z M40.67,53.5h26.66v3.67H40.67Z M40.67,62.67h18.33v3.67H40.67Z" />
         <path
             android:name="dot"
             android:fillColor="@color/splash_dot"
+            android:fillAlpha="0"
             android:pathData="M62.67,72.33a4,4 0 1,0 8,0a4,4 0 1,0 -8,0" />
+    </group>
+
+    <group
+        android:name="lines_group"
+        android:pivotX="54"
+        android:pivotY="54">
+        <path
+            android:name="lines"
+            android:pathData="M40.67,46.17L67.33,46.17 M40.67,55.33L67.33,55.33 M40.67,64.5L59,64.5"
+            android:strokeColor="@color/splash_lines"
+            android:strokeWidth="3.67"
+            android:strokeLineCap="round"
+            android:strokeAlpha="1"
+            android:trimPathEnd="1" />
     </group>
 </vector>

@@ -24,9 +24,9 @@ vulnerability reporting:
    - clear reproduction steps (and a sample Markdown file if relevant),
    - the impact (what an attacker could do).
 
-We aim to acknowledge reports within a few days and will keep you updated as we investigate. If you
-are unable to use GitHub's reporter, email **karn.sudipto@gmail.com** and we will arrange another
-confidential channel.
+We aim to acknowledge reports within a few days and will keep you updated as we investigate.
+Please use GitHub's private vulnerability reporting above so the report stays confidential
+until a fix is released.
 
 ---
 

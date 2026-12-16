@@ -227,7 +227,6 @@ the **[Code of Conduct](CODE_OF_CONDUCT.md)**. Security issues should follow
 
 ## Contact
 
-- **Email:** [karn.sudipto@gmail.com](mailto:karn.sudipto@gmail.com)
 - **GitHub:** [github.com/SudiptoKumar/read.me](https://github.com/SudiptoKumar/read.me) –
   [issues](https://github.com/SudiptoKumar/read.me/issues)
 - **X:** [@SudiptoKarn](https://x.com/SudiptoKarn)

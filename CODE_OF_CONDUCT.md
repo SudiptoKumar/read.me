@@ -8,8 +8,10 @@ read.me – in issues, pull requests, discussions, and any other project space.
 
 ## Reporting
 
-If you experience or witness unacceptable behavior, please report it privately to the maintainers at
-**karn.sudipto@gmail.com**. All reports are handled confidentially. Maintainers are responsible for
+If you experience or witness unacceptable behavior, please report it privately to the maintainers
+through [GitHub's private reporting](https://github.com/SudiptoKumar/read.me/security/advisories/new)
+or by opening an issue asking a maintainer to contact you privately. All reports are handled
+confidentially. Maintainers are responsible for
 clarifying standards and will take appropriate, fair action in response to any behavior they deem
 inappropriate, threatening, offensive, or harmful, as described in the Contributor Covenant.
 

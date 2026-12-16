@@ -10,9 +10,6 @@ import android.net.Uri
 import android.widget.Toast
 import io.github.sudiptokumar.readme.R
 
-/** Where mail to the developer goes. */
-internal const val CONTACT_EMAIL = "karn.sudipto@gmail.com"
-
 /** The GitHub issue chooser (bug report, feature request). */
 internal const val ISSUE_REPORT_URL = "https://github.com/SudiptoKumar/read.me/issues/new/choose"
 
@@ -26,26 +23,10 @@ internal const val PORTFOLIO_URL = "https://sudiptokumar.vercel.app"
 internal const val COFFEE_URL = "https://buymeacoffee.com/sudiptokumar"
 
 /**
- * Open the user's email app with a new message to [CONTACT_EMAIL]. Nothing is sent unless the user
- * taps send; no network use here. With no app, or one the system will not open, a toast gives the
- * address instead.
- *
- * The subject is in the URI as well as in `EXTRA_SUBJECT` because Gmail ignores `EXTRA_SUBJECT` on
- * `ACTION_SENDTO`. This is a try/catch and
- * NOT a `resolveActivity` check on purpose: from API 30 package visibility makes `resolveActivity`
- * return null without a `<queries>` entry (see [openStoreListing]).
- */
-fun openEmailUs(context: Context) {
-    val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$CONTACT_EMAIL?subject=" + Uri.encode("read.me")))
-        .putExtra(Intent.EXTRA_SUBJECT, "read.me")
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    startOrToast(context, intent, context.getString(R.string.contact_no_email_app, CONTACT_EMAIL))
-}
-
-/**
  * Open the GitHub issue chooser in the user's browser. With no browser, or one the system will not
- * open, a toast gives the address instead. Try/catch, not `resolveActivity`, for the same
- * package-visibility reason as [openEmailUs].
+ * open, a toast gives the address instead. Try/catch and NOT a `resolveActivity` check on purpose:
+ * from API 30 package visibility makes `resolveActivity` return null without a `<queries>` entry
+ * (see [openStoreListing]).
  */
 fun openIssueReport(context: Context) {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(ISSUE_REPORT_URL))
@@ -57,7 +38,7 @@ fun openIssueReport(context: Context) {
 /**
  * Open a developer web page ([X_URL], [PORTFOLIO_URL] or [COFFEE_URL]) in the user's browser.
  * With no browser, or one the system will not open, a toast gives the address instead.
- * Try/catch, not `resolveActivity`, for the same package-visibility reason as [openEmailUs].
+ * Try/catch, not `resolveActivity`, for the same package-visibility reason described above.
  */
 fun openWebLink(context: Context, url: String) {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))

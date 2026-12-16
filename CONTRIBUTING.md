@@ -7,8 +7,8 @@ they are what moves the app forward. Please
 
 read.me is a rebranded fork of **PilcrowMD** by pleree, maintained by
 [Sudipto Kumar](https://github.com/SudiptoKumar). The code is GPL-3.0-or-later;
-there is no Contributor License Agreement and nothing to sign. Questions can
-also reach the maintainer at **karn.sudipto@gmail.com** or
+there is no Contributor License Agreement and nothing to sign. Questions can also reach the maintainer via
+[GitHub issues](https://github.com/SudiptoKumar/read.me/issues) or
 [@SudiptoKarn on X](https://x.com/SudiptoKarn).
 
 Please read our **[Code of Conduct](CODE_OF_CONDUCT.md)** before taking part. For **security

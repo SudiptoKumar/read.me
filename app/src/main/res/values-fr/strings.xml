@@ -194,8 +194,6 @@
     <string name="settings_pdf_colors">Couleurs du PDF</string>
     <string name="settings_pdf_colors_light">Clair pour l\'impression</string>
     <string name="settings_pdf_colors_theme">Suivre le thème de l\'appli</string>
-    <string name="settings_email_us">Écrivez-nous</string>
-    <string name="settings_email_us_summary">Dites-nous quoi créer</string>
     <string name="settings_report_issue">Signaler un problème sur GitHub</string>
     <string name="settings_report_issue_summary">S\'ouvre dans votre navigateur</string>
     <string name="settings_rate">Noter read.me</string>
@@ -229,7 +227,6 @@
     <string name="licenses_text_unavailable">Texte de la licence indisponible : voir LICENSES.md</string>
     <string name="licenses_unknown">Inconnue</string>
     <string name="store_rating_ask">Une note sur Google Play aide les autres à la trouver et fait vivre cette application gratuite.</string>
-    <string name="contact_no_email_app">Aucune application de messagerie trouvée. Écrivez à %1$s</string>
     <string name="contact_no_browser">Aucun navigateur trouvé. L\'adresse est %1$s</string>
     <string name="render_code_copy">Copier</string>
     <string name="render_code_copied">Copié</string>

@@ -110,7 +110,6 @@ import io.github.sudiptokumar.readme.ui.components.SearchBar
 import io.github.sudiptokumar.readme.ui.components.SettingsScreen
 import io.github.sudiptokumar.readme.ui.components.WelcomeScreen
 import io.github.sudiptokumar.readme.ui.components.X_URL
-import io.github.sudiptokumar.readme.ui.components.openEmailUs
 import io.github.sudiptokumar.readme.ui.components.openIssueReport
 import io.github.sudiptokumar.readme.ui.components.openStoreListing
 import io.github.sudiptokumar.readme.ui.components.openWebLink
@@ -1099,7 +1098,6 @@ fun MainScreen(
                         appVersion = aboutVersion,
                         showRateCard = isPlayInstall.value,
                         onRate = { openStoreListing(context) },
-                        onEmailUs = { openEmailUs(context) },
                         onReportIssue = { openIssueReport(context) },
                         onOpenX = { openWebLink(context, X_URL) },
                         onOpenPortfolio = { openWebLink(context, PORTFOLIO_URL) },

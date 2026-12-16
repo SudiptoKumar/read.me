@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Markdown lines fade out only after the page has started fading in (overlap). -->
+<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:propertyName="strokeAlpha"
+    android:valueFrom="1"
+    android:valueTo="0"
+    android:startOffset="380"
+    android:duration="300"
+    android:valueType="floatType"
+    android:interpolator="@android:interpolator/fast_out_slow_in" />
