@@ -1,10 +1,13 @@
 <div align="center">
 
-<img src="assets/logo.png" alt="read.me logo" width="128">
+<img src=".github/assets/logo.png" alt="read.me logo" width="128" height="128" />
 
 # read.me
 
 **A beautiful, reliable, private Markdown reader for Android.**
+
+Open any Markdown file and read it the way it was meant to look — native rendering,
+no WebView for your text, no ads, no tracking, and no internet permission at all.
 
 **Install:** download the APK from [GitHub Releases](https://github.com/SudiptoKumar/read.me/releases),
 or build it yourself (below).
@@ -76,9 +79,29 @@ that looks designed rather than dumped.
 
 ## Screenshots
 
-Coming soon – fresh screenshots with the read.me identity are on the way. In the meantime, the
-[test packs](docs/test-packs/README.md) are real Markdown documents you can open in the app to see
-how it renders your kind of file.
+<div align="center">
+
+| Reader — dark | Callouts — dark | My folders |
+| :---: | :---: | :---: |
+| <img src=".github/assets/screenshot-reader-dark.png" alt="read.me rendering Markdown headings in the dark theme" width="220" /> | <img src=".github/assets/screenshot-callouts-dark.png" alt="read.me rendering GitHub callouts in the dark theme" width="220" /> | <img src=".github/assets/screenshot-folders-dark.png" alt="read.me My folders screen with notes folders" width="220" /> |
+
+</div>
+
+## How it works
+
+1. **Open a file** — pick any `.md` file, or add a whole folder of notes.
+2. **Read** — full GitHub-Flavored Markdown rendered natively: tables, code, math,
+   task lists, frontmatter and Mermaid diagrams, all offline.
+3. **Edit** — switch to the source editor with highlighting and line numbers;
+   saves are atomic and never truncate your file.
+4. **Export** — share a paginated, print-styled PDF when you need one.
+
+## Privacy and safety
+
+- **No internet permission** — the app cannot connect to the internet.
+- Files are read through Android's Storage Access Framework and stay on your device.
+- No accounts, no ads, no analytics, no telemetry, no crash reporting.
+- Crash recovery keeps a private on-device copy of unsaved edits, only for you.
 
 ## Architecture overview
 
@@ -206,6 +229,21 @@ visual-regression goldens and the release variant:
 | File access | Storage Access Framework |
 | Testing | JUnit, Robolectric, [Roborazzi](https://github.com/takahirom/roborazzi), MockK |
 | Fonts | [Source Serif 4](https://github.com/adobe-fonts/source-serif) & [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (OFL) |
+
+## Project structure
+
+```text
+app/        Android app — Compose UI, ViewModel, Markdown rendering
+assets/     Logo and brand assets
+docs/       Test packs and documentation
+fastlane/   Store listing metadata
+```
+
+## Author
+
+**Sudipto Kumar (Karn)**
+
+[Portfolio](https://sudiptokumar.vercel.app) · [GitHub](https://github.com/SudiptoKumar) · [LinkedIn](https://www.linkedin.com/in/sudipto-kumar) · [Support](https://buymeacoffee.com/sudiptokumar)
 
 ## Roadmap
 
