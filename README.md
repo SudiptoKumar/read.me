@@ -81,9 +81,18 @@ that looks designed rather than dumped.
 
 <div align="center">
 
-| Reader — dark | Callouts — dark | My folders |
-| :---: | :---: | :---: |
-| <img src=".github/assets/screenshot-reader-dark.png" alt="read.me rendering Markdown headings in the dark theme" width="220" /> | <img src=".github/assets/screenshot-callouts-dark.png" alt="read.me rendering GitHub callouts in the dark theme" width="220" /> | <img src=".github/assets/screenshot-folders-dark.png" alt="read.me My folders screen with notes folders" width="220" /> |
+<div align="center">
+<img src=".github/assets/screenshot-reader-dark.png" alt="read.me rendering Markdown headings in the dark theme" width="220" />
+</div>
+
+<div align="center">
+<img src=".github/assets/screenshot-callouts-dark.png" alt="read.me rendering GitHub callouts in the dark theme" width="220" />
+</div>
+
+<div align="center">
+<img src=".github/assets/screenshot-folders-dark.png" alt="read.me My folders screen with notes folders" width="220" />
+</div>
+
 
 </div>
 
@@ -215,20 +224,19 @@ visual-regression goldens and the release variant:
 
 ## Tech stack
 
-| Area | Choice |
-|---|---|
-| Language | Kotlin 2.3 |
-| UI | Jetpack Compose (Material 3) |
-| Architecture | Clean Architecture + MVVM + UDF, manual DI |
-| Async | Coroutines & Flow |
-| Markdown rendering | [Markwon](https://github.com/noties/Markwon) (native, no WebView) |
-| Syntax highlighting | [Prism4j](https://github.com/noties/Prism4j) |
-| Math | JLatexMath (via Markwon) |
-| Code editor | [Sora Editor](https://github.com/Rosemoe/sora-editor) |
-| Persistence | Jetpack DataStore (Preferences) |
-| File access | Storage Access Framework |
-| Testing | JUnit, Robolectric, [Roborazzi](https://github.com/takahirom/roborazzi), MockK |
-| Fonts | [Source Serif 4](https://github.com/adobe-fonts/source-serif) & [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (OFL) |
+- **Language** — Kotlin 2.3
+- **UI** — Jetpack Compose (Material 3)
+- **Architecture** — Clean Architecture + MVVM + UDF, manual DI
+- **Async** — Coroutines & Flow
+- **Markdown rendering** — [Markwon](https://github.com/noties/Markwon) (native, no WebView)
+- **Syntax highlighting** — [Prism4j](https://github.com/noties/Prism4j)
+- **Math** — JLatexMath (via Markwon)
+- **Code editor** — [Sora Editor](https://github.com/Rosemoe/sora-editor)
+- **Persistence** — Jetpack DataStore (Preferences)
+- **File access** — Storage Access Framework
+- **Testing** — JUnit, Robolectric, [Roborazzi](https://github.com/takahirom/roborazzi), MockK
+- **Fonts** — [Source Serif 4](https://github.com/adobe-fonts/source-serif) & [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (OFL)
+
 
 ## Project structure
 
