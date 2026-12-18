@@ -79,22 +79,9 @@ that looks designed rather than dumped.
 
 ## Screenshots
 
-<div align="center">
-
-<div align="center">
-<img src=".github/assets/screenshot-reader-dark.png" alt="read.me rendering Markdown headings in the dark theme" width="220" />
-</div>
-
-<div align="center">
-<img src=".github/assets/screenshot-callouts-dark.png" alt="read.me rendering GitHub callouts in the dark theme" width="220" />
-</div>
-
-<div align="center">
-<img src=".github/assets/screenshot-folders-dark.png" alt="read.me My folders screen with notes folders" width="220" />
-</div>
-
-
-</div>
+| n headings in the dark theme | b callouts in the dark theme | rs screen with notes folders |
+| :---: | :---: | :---: |
+| <img src=".github/assets/screenshot-reader-dark.png" alt="read.me rendering Markdown headings in the dark theme" width="220" /> | <img src=".github/assets/screenshot-callouts-dark.png" alt="read.me rendering GitHub callouts in the dark theme" width="220" /> | <img src=".github/assets/screenshot-folders-dark.png" alt="read.me My folders screen with notes folders" width="220" /> |
 
 ## How it works
 
