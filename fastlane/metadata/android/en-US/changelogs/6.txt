@@ -1,0 +1,1 @@
+Code blocks with no language that clearly contain JSON, such as API specification blocks with Endpoint and Body labels around a JSON object, are now coloured like JSON instead of plain monochrome. Labelled blocks and ordinary prose are unchanged.

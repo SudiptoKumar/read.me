@@ -83,7 +83,8 @@ internal class CodePieceBinder(
      */
     fun highlight(holder: FencedCodeBlockEntry.Holder, piece: CodeBlockPiece) {
         val views = holder.pieceViews ?: return
-        val engine = highlighting?.engineFor(piece.info, coloursAtBind = false)
+        // Detection reads the whole block, not this piece: a piece alone may hold no JSON signal.
+        val engine = highlighting?.engineFor(piece.info, coloursAtBind = false, literal = piece.group.literal)
         val known = views.slices
             ?: engine?.let { piece.readyRuns(it) }?.let { runs -> sliceRuns(runs, piece.group) }
         if (known != null) {

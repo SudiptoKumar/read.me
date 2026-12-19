@@ -231,7 +231,8 @@ class FencedCodeBlockEntry(
     private fun highlightCode(holder: Holder, node: FencedCodeBlock) {
         val code = node.literal ?: return
         val (highlighter, scopeName) =
-            highlighting?.engineFor(node.info, coloursAtBind = code.length <= MAX_HIGHLIGHT_CHARS) ?: return
+            highlighting?.engineFor(node.info, coloursAtBind = code.length <= MAX_HIGHLIGHT_CHARS, literal = code)
+                ?: return
         val scope = highlighting?.scope
         val cached = highlighter.cachedRuns(scopeName, code)
         when {

@@ -10,6 +10,14 @@ read.me releases and are not listed here.
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-19
+
+- Code blocks with no language that clearly contain JSON — for example
+  API specification blocks with `Endpoint:` and `Body:` labels around a
+  JSON object — are now coloured like JSON instead of plain monochrome.
+  Blocks labelled with a language (including `text`) and ordinary prose
+  blocks are unchanged.
+
 ## [1.0.4] - 2026-12-19
 
 - Table-of-contents links now show a small Jump bar: tap a contents

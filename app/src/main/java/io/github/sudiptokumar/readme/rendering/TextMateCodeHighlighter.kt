@@ -101,16 +101,41 @@ class CodeHighlighting(
      * The highlighter and scope name that colour a block whose fence reads [info], or null when none
      * does: the TextMate languages always (M-136); a Prism4j language only where Markwon did not colour
      * it at bind ([coloursAtBind] false: a piece of a long block, or a block over [MAX_HIGHLIGHT_CHARS]
-     * in the PDF; issue #17).
+     * in the PDF; issue #17). A block with no language at all whose [literal] strongly looks like JSON
+     * ([JsonLikeCode]) is coloured with the json grammar: API specifications routinely paste
+     * `Endpoint:`/`Body:` text around a JSON object in an unlabeled fence, and plain monochrome there
+     * reads as broken. An explicit fence — `text` included — is never second-guessed.
      */
-    fun engineFor(info: String?, coloursAtBind: Boolean): Pair<CodeHighlighter, String>? {
+    fun engineFor(info: String?, coloursAtBind: Boolean, literal: String? = null): Pair<CodeHighlighter, String>? {
         val textMate = TextMateCodeHighlighter.scopeForFence(info)
         val language = info?.takeIf { !coloursAtBind && it.isNotBlank() }
+        val unlabeledJson = fenceLanguage(info).isEmpty() && literal != null && JsonLikeCode.looksLikeJson(literal)
         return when {
             textMate != null -> highlighter to textMate
+            unlabeledJson -> prism4j?.let { it to "json" } ?: (highlighter to TextMateCodeHighlighter.JSONC)
             language != null -> prism4j?.let { it to language }
             else -> null
         }
+    }
+}
+
+/**
+ * Whether an unlabeled block's text strongly looks like JSON, for [CodeHighlighting.engineFor].
+ * Deliberately conservative: an opening and a closing brace or bracket, and at least two quoted
+ * keys (`"name":`). Prose, poetry and logs — quotes or braces alone, or a single `"key":` — stay
+ * plain. Only the head of the block is scanned, so a huge block costs a bounded check at bind;
+ * the JSON in a specification block starts near the top, after at most a few label lines.
+ */
+internal object JsonLikeCode {
+    private const val SCAN_CHARS = 8192
+    private val QUOTED_KEY = Regex(""""[^"\n]{1,80}"\s*:""")
+
+    fun looksLikeJson(literal: String): Boolean {
+        val head = if (literal.length <= SCAN_CHARS) literal else literal.substring(0, SCAN_CHARS)
+        val opens = head.contains('{') || head.contains('[')
+        val closes = head.contains('}') || head.contains(']')
+        if (!opens || !closes) return false
+        return QUOTED_KEY.findAll(head).take(2).count() >= 2
     }
 }
 
