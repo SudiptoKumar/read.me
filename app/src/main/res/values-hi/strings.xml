@@ -166,6 +166,10 @@
     <string name="preview_landed_top">दस्तावेज़ का शुरुआती हिस्सा</string>
     <string name="preview_landed_bottom">दस्तावेज़ का अंत</string>
     <string name="preview_scroll_percent">%1$d%%</string>
+    <string name="preview_jump">जाएँ</string>
+    <string name="preview_jump_to">%1$s पर जाएँ</string>
+    <string name="preview_section_not_found">अनुभाग नहीं मिला</string>
+    <string name="preview_jump_dismiss_description">बंद करें</string>
     <string name="settings_title">सेटिंग</string>
     <string name="settings_subtitle">अपना पढ़ने का अनुभव अपने अनुसार बनाएं</string>
     <string name="settings_close">सेटिंग बंद करें</string>

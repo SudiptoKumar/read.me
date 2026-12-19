@@ -28,6 +28,9 @@ import java.util.Locale
  */
 object HeadingAnchors {
 
+    /** One heading a `#anchor` link can land on: its anchor, adapter position and visible text. */
+    data class AnchorTarget(val anchor: String, val blockIndex: Int, val headingText: String)
+
     private val DROPPED = Regex("[^\\p{L}\\p{M}\\p{N}\\p{Pc} -]")
 
     /**
@@ -71,15 +74,20 @@ object HeadingAnchors {
      * counts towards that numbering in document order, as on GitHub, but only a top-level one is a
      * target: a heading nested in a quote or a list item is not a block the reader can scroll to.
      */
-    fun targets(document: Node): Map<String, Int> {
+    fun targets(document: Node): Map<String, Int> =
+        targetList(document).associate { it.anchor to it.blockIndex }
+
+    /** [targets] with each heading's visible text, in document order, for the Jump offer bar. */
+    fun targetList(document: Node): List<AnchorTarget> {
         val blockIndex = IdentityHashMap<Node, Int>()
         AdapterBlocks.of(document).forEachIndexed { index, node -> blockIndex[node] = index }
         val occurrences = HashMap<String, Int>()
-        val result = LinkedHashMap<String, Int>()
+        val result = mutableListOf<AnchorTarget>()
         document.accept(object : AbstractVisitor() {
             override fun visit(heading: Heading) {
-                val anchor = unique(slug(plainText(heading)), occurrences)
-                blockIndex[heading]?.let { result[anchor] = it }
+                val text = plainText(heading)
+                val anchor = unique(slug(text), occurrences)
+                blockIndex[heading]?.let { result += AnchorTarget(anchor, it, text.trim()) }
             }
         })
         return result
@@ -108,6 +116,54 @@ object HeadingAnchors {
         val anchor = decode(link.substring(1)).lowercase(Locale.ROOT)
         if (anchor.isEmpty()) return null
         return targets[anchor]
+    }
+
+    /**
+     * The heading a tapped `#anchor` link should offer to jump to, or null when none matches
+     * confidently. Exact anchor first. Failing that, a forgiving match for hand-written tables of
+     * contents whose link drops a heading's prefix or suffix (`#admin-panel-requirements` for the
+     * heading "SECTION 1: ADMIN PANEL REQUIREMENTS"): one slug containing the other at a word
+     * boundary, else the best word overlap when at least two thirds of the smaller slug's words
+     * are shared. Anything weaker is no match, so the reader can say so instead of guessing.
+     */
+    fun resolveOffer(targets: List<AnchorTarget>, link: String): AnchorTarget? {
+        if (!link.startsWith("#")) return null
+        val anchor = decode(link.substring(1)).lowercase(Locale.ROOT).trim('-')
+        if (anchor.isEmpty()) return null
+        targets.firstOrNull { it.anchor == anchor }?.let { return it }
+        if (anchor.length < 3) return null
+        val contained = targets.filter { target ->
+            containsAtWordBoundary(target.anchor, anchor) || containsAtWordBoundary(anchor, target.anchor)
+        }
+        if (contained.isNotEmpty()) {
+            // The closest heading: shortest slug, earliest in the document on a tie.
+            return contained.minByOrNull { it.anchor.length }
+        }
+        val wanted = anchor.split('-').filter { it.isNotEmpty() }.toSet()
+        if (wanted.size < 2) return null
+        return targets
+            .map { target ->
+                val words = target.anchor.split('-').filter { it.isNotEmpty() }.toSet()
+                val shared = wanted.intersect(words).size
+                target to if (words.isEmpty()) 0.0 else shared.toDouble() / minOf(wanted.size, words.size)
+            }
+            .filter { (_, score) -> score >= 2.0 / 3.0 }
+            .maxByOrNull { (_, score) -> score }
+            ?.first
+    }
+
+    private fun containsAtWordBoundary(haystack: String, needle: String): Boolean {
+        if (needle.isEmpty() || needle.length >= haystack.length) return false
+        var from = 0
+        while (true) {
+            val at = haystack.indexOf(needle, from)
+            if (at < 0) return false
+            val beforeOk = at == 0 || haystack[at - 1] == '-'
+            val end = at + needle.length
+            val afterOk = end == haystack.length || haystack[end] == '-'
+            if (beforeOk && afterOk) return true
+            from = at + 1
+        }
     }
 
     private fun decode(raw: String): String = try {

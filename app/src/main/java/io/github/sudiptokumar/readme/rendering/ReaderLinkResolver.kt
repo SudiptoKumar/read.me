@@ -25,6 +25,20 @@ private val NOTE_EXTENSIONS = listOf(".md", ".markdown", ".txt")
  */
 class AnchorTargets {
     var byAnchor: Map<String, Int> = emptyMap()
+
+    /** The same headings with their visible text, for the Jump offer bar. */
+    var targets: List<HeadingAnchors.AnchorTarget> = emptyList()
+}
+
+/**
+ * A tapped `#heading` link's offer, shown as a small bar over the page: jump to [headingText] at
+ * [blockIndex], or — both null — the link names no heading the reader can find. Never silent.
+ */
+data class JumpOffer(val blockIndex: Int?, val headingText: String?)
+
+/** What a tap on a `#heading` link does, set on the reader's RecyclerView as `R.id.jump_offer_handler`. */
+fun interface JumpOfferHandler {
+    fun onOffer(offer: JumpOffer)
 }
 
 /**
@@ -38,9 +52,12 @@ fun interface NoteLinkHandler {
 /**
  * Decides what a tapped link does in the reader (M-159, M-173). No tap may leave the app wrongly or crash it.
  *
- * - `#heading`: jump to that heading in this document, through the footnote jump. Never delegated —
- *   Markwon's default would turn it into `https://#heading` and open a browser. A link that names no
- *   heading, or a view with no reader around it (the PDF export), does nothing.
+ * - `#heading`: offer a Jump to that heading in this document (the small bar the screen shows),
+ *   through its [JumpOfferHandler]; the heading is matched exactly, then forgivingly
+ *   ([HeadingAnchors.resolveOffer]), and a link that names no heading offers "Section not found"
+ *   instead of failing silently. Never delegated — Markwon's default would turn it into
+ *   `https://#heading` and open a browser. A view with no reader around it (the PDF export), or a
+ *   reader with no handler, keeps the old direct jump for an exact anchor and otherwise does nothing.
  * - `file:`: does nothing. Handing the platform a `file://` URI throws `FileUriExposedException`.
  * - Any other scheme-less link goes first to the screen's [NoteLinkHandler] (M-160: a note or file in
  *   an added folder). The handler declines a web address written without a scheme: one that starts
@@ -54,8 +71,15 @@ internal class ReaderLinkResolver(private val delegate: LinkResolver = LinkResol
 
     override fun resolve(view: View, link: String) {
         if (link.startsWith("#")) {
-            val targets = (view.findRecyclerViewAncestor()?.getTag(R.id.anchor_targets) as? AnchorTargets)
-            HeadingAnchors.blockIndexOf(targets?.byAnchor ?: emptyMap(), link)?.let(view::jumpToBlock)
+            val list = view.findRecyclerViewAncestor() ?: return
+            val targets = list.getTag(R.id.anchor_targets) as? AnchorTargets
+            val handler = list.getTag(R.id.jump_offer_handler) as? JumpOfferHandler
+            if (handler != null) {
+                val match = targets?.let { HeadingAnchors.resolveOffer(it.targets, link) }
+                handler.onOffer(JumpOffer(match?.blockIndex, match?.headingText))
+            } else {
+                HeadingAnchors.blockIndexOf(targets?.byAnchor ?: emptyMap(), link)?.let(view::jumpToBlock)
+            }
             return
         }
         val uri = Uri.parse(link)

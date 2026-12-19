@@ -170,6 +170,10 @@
     <string name="preview_landed_top">Початок документа</string>
     <string name="preview_landed_bottom">Кінець документа</string>
     <string name="preview_scroll_percent">%1$d%%</string>
+    <string name="preview_jump">Перейти</string>
+    <string name="preview_jump_to">Перейти до %1$s</string>
+    <string name="preview_section_not_found">Розділ не знайдено</string>
+    <string name="preview_jump_dismiss_description">Закрити</string>
     <string name="settings_title">Налаштування</string>
     <string name="settings_subtitle">Налаштуйте читання під себе</string>
     <string name="settings_close">Закрити налаштування</string>

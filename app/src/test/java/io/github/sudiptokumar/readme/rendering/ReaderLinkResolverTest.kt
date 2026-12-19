@@ -69,6 +69,46 @@ class ReaderLinkResolverTest {
     }
 
     @Test
+    fun `a heading link offers a Jump instead of jumping at once`() {
+        val reader = reader("#admin-panel-requirements")
+        val offers = mutableListOf<JumpOffer>()
+        reader.list!!.setTag(
+            R.id.anchor_targets,
+            AnchorTargets().apply {
+                targets = listOf(
+                    io.github.sudiptokumar.readme.domain.markdown.HeadingAnchors.AnchorTarget(
+                        "section-1-admin-panel-requirements",
+                        7,
+                        "SECTION 1: ADMIN PANEL REQUIREMENTS",
+                    ),
+                )
+            },
+        )
+        reader.list.setTag(R.id.jump_offer_handler, JumpOfferHandler { offers += it })
+        reader.tap()
+        assertEquals(
+            listOf(JumpOffer(7, "SECTION 1: ADMIN PANEL REQUIREMENTS")),
+            offers,
+        )
+        assertEquals(
+            "the tap offers, it does not jump",
+            RecyclerView.NO_POSITION,
+            highlightedBlock(reader.list),
+        )
+        assertNull(shadowOf(activity).nextStartedActivity)
+    }
+
+    @Test
+    fun `a heading link that names nothing offers section-not-found, never silence`() {
+        val reader = reader("#nowhere-at-all")
+        val offers = mutableListOf<JumpOffer>()
+        reader.list!!.setTag(R.id.anchor_targets, AnchorTargets())
+        reader.list.setTag(R.id.jump_offer_handler, JumpOfferHandler { offers += it })
+        reader.tap()
+        assertEquals(listOf(JumpOffer(null, null)), offers)
+    }
+
+    @Test
     fun `a heading link that names nothing does nothing`() {
         val reader = reader("#nowhere", targets = mapOf("target" to 7))
         reader.tap()

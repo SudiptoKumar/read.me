@@ -92,13 +92,14 @@ class PrepareReaderModelUseCase(
         )
         // Everything that walks the tree runs before [detach] unlinks its blocks.
         val details = Details.sections(document)
-        val anchors = HeadingAnchors.targets(document)
+        val anchorTargets = HeadingAnchors.targetList(document)
+        val anchors = anchorTargets.associate { it.anchor to it.blockIndex }
         // M-160: after the anchors, so a heading's slug is made from its text as written (GitHub's rule)
         // and a `#link` to it keeps working once the bare links arrive; before the blocks are cut loose,
         // so the blocks, search and the TOC read the links.
         linkBareNotes(document, bareLinks)
         val blocks = detach(document)
-        return ReaderModel.Markdown(content, blocks, details, anchors, headings.headingsOf(blocks, inlineText), seams)
+        return ReaderModel.Markdown(content, blocks, details, anchors, headings.headingsOf(blocks, inlineText), seams, anchorTargets)
     }
 
     private fun plain(content: String, renderMode: RenderMode, reason: PlainReason): ReaderModel.Plain {

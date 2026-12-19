@@ -168,6 +168,10 @@
     <string name="preview_landed_top">Début du document</string>
     <string name="preview_landed_bottom">Fin du document</string>
     <string name="preview_scroll_percent">%1$d%%</string>
+    <string name="preview_jump">Aller</string>
+    <string name="preview_jump_to">Aller à %1$s</string>
+    <string name="preview_section_not_found">Section introuvable</string>
+    <string name="preview_jump_dismiss_description">Fermer</string>
     <string name="settings_title">Paramètres</string>
     <string name="settings_subtitle">Personnalisez votre expérience de lecture</string>
     <string name="settings_close">Fermer les paramètres</string>

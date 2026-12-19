@@ -49,6 +49,8 @@ sealed class ReaderModel(
         val headings: List<HeadingNode>,
         /** Where the pieces of a split paragraph meet (M-328, [ParagraphSplitter]); the reader draws no gap there. */
         val seams: ParagraphSeams = ParagraphSeams.NONE,
+        /** [anchors] with heading text, for the Jump offer bar a tapped `#anchor` link shows. */
+        val anchorTargets: List<HeadingAnchors.AnchorTarget> = emptyList(),
     ) : ReaderModel(content, RenderMode.MARKDOWN, blocks) {
         override val textStarts = ScrollPercent.textStarts(blocks)
         override val rowCounts = ScrollPercent.rowCounts(blocks)

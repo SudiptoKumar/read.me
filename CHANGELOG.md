@@ -10,6 +10,15 @@ read.me releases and are not listed here.
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-19
+
+- Table-of-contents links now show a small Jump bar: tap a contents
+  link, then tap Jump to go straight to that section, highlighted on
+  arrival. Links whose anchor does not exactly match a heading (for
+  example a contents entry that drops a "SECTION 1:" prefix) are
+  matched forgivingly, and a link that names no section says so
+  instead of doing nothing.
+
 ## [1.0.3] - 2026-12-16
 
 - Deep blue is gone. The brand is now the logo's own colours everywhere:

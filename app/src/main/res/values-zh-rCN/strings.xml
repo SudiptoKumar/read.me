@@ -164,6 +164,10 @@
     <string name="preview_landed_top">文档顶部</string>
     <string name="preview_landed_bottom">文档末尾</string>
     <string name="preview_scroll_percent">%1$d%%</string>
+    <string name="preview_jump">跳转</string>
+    <string name="preview_jump_to">跳转到 %1$s</string>
+    <string name="preview_section_not_found">未找到该章节</string>
+    <string name="preview_jump_dismiss_description">关闭</string>
     <string name="settings_title">设置</string>
     <string name="settings_subtitle">自定义您的阅读体验</string>
     <string name="settings_close">关闭设置</string>

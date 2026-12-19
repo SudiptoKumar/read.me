@@ -20,6 +20,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -62,6 +66,8 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.doOnNextLayout
@@ -82,6 +88,8 @@ import io.github.sudiptokumar.readme.rendering.DetailsDecoration
 import io.github.sudiptokumar.readme.rendering.DetailsState
 import io.github.sudiptokumar.readme.rendering.MarkwonRenderer
 import io.github.sudiptokumar.readme.rendering.MermaidDiagrams
+import io.github.sudiptokumar.readme.rendering.JumpOffer
+import io.github.sudiptokumar.readme.rendering.JumpOfferHandler
 import io.github.sudiptokumar.readme.rendering.NoteLinkHandler
 import io.github.sudiptokumar.readme.rendering.ParagraphSeamState
 import io.github.sudiptokumar.readme.rendering.ReaderLayoutManager
@@ -90,6 +98,7 @@ import io.github.sudiptokumar.readme.rendering.SearchHighlight
 import io.github.sudiptokumar.readme.rendering.SecondFingerEndsSelection
 import io.github.sudiptokumar.readme.rendering.applyReaderJumpBehaviour
 import io.github.sudiptokumar.readme.rendering.cancelReaderJump
+import io.github.sudiptokumar.readme.rendering.highlightOnArrival
 import io.github.sudiptokumar.readme.rendering.clearReaderHighlight
 import io.github.sudiptokumar.readme.rendering.documentOverflowsViewport
 import io.github.sudiptokumar.readme.rendering.endBlockSelection
@@ -217,6 +226,16 @@ fun MarkdownPreview(
     val seamState = remember { ParagraphSeamState() }
     // M-159: which heading anchor is which block; the link resolver reads it off the RecyclerView's tag.
     val anchorTargets = remember { AnchorTargets() }
+    // A tapped `#heading` link's Jump offer bar (null = no bar). The seq restarts its auto-dismiss
+    // timer on every tap, even a repeat tap on the same link.
+    val jumpOffer = remember { mutableStateOf<JumpOffer?>(null) }
+    val jumpOfferSeq = remember { mutableIntStateOf(0) }
+    LaunchedEffect(jumpOfferSeq.intValue) {
+        if (jumpOffer.value != null) {
+            delay(JUMP_OFFER_LINGER_MS)
+            jumpOffer.value = null
+        }
+    }
     // M-76: the block of the note open in the sheet (null = no sheet). Saveable, so a rotation keeps the
     // sheet open; keyed on the text, so another document closes it and the same text re-prepared does not.
     var openNoteBlock by rememberSaveable(model?.content) { mutableStateOf<Int?>(null) }
@@ -325,6 +344,14 @@ fun MarkdownPreview(
                     setTag(R.id.anchor_targets, anchorTargets)
                     setImageTapHandler { currentOnImageTap.value() }
                     setTag(R.id.note_link_handler, NoteLinkHandler { currentOnNoteLink.value(it) })
+                    // A `#heading` tap shows the Jump offer bar instead of jumping at once.
+                    setTag(
+                        R.id.jump_offer_handler,
+                        JumpOfferHandler { offer ->
+                            jumpOffer.value = offer
+                            jumpOfferSeq.intValue++
+                        },
+                    )
                     // M-76: a marker tap opens its note in the sheet below.
                     setFootnoteTapHandler { openNoteAt.value(it) }
                     addItemDecoration(DetailsDecoration(context, detailsState, c))
@@ -369,6 +396,7 @@ fun MarkdownPreview(
                             scrolling.value = newState != RecyclerView.SCROLL_STATE_IDLE
                             if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
                                 userDragged.value = true
+                                jumpOffer.value = null // scrolling away dismisses the Jump offer
                                 currentOnReaderMoved.value()
                             }
                             if (startsScrolling) currentModel.value?.let { refreshLongDocument(rv, it) }
@@ -667,6 +695,30 @@ fun MarkdownPreview(
         // S8-A7: the style the entry drew the diagram with (same token object [c]), so the cached picture answers.
         openDiagram?.let { OpenDiagramViewer(it, mermaidRenderer, MermaidStyle.from(c)) { openDiagram = null } }
 
+        // The Jump offer bar for a tapped `#heading` link, bottom-centred over the page.
+        jumpOffer.value?.let { offer ->
+            JumpOfferBar(
+                offer = offer,
+                onJump = {
+                    jumpOffer.value = null
+                    val target = offer.blockIndex
+                    val rv = recyclerView.value
+                    if (target != null && rv != null) {
+                        detailsState.reveal(target)?.let {
+                            rv.adapter?.notifyItemRangeChanged(it.first, it.count())
+                        }
+                        currentOnReaderMoved.value()
+                        smoothJumpTo(rv, target)
+                        highlightOnArrival(rv, target)
+                    }
+                },
+                onDismiss = { jumpOffer.value = null },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
+            )
+        }
+
         // M-76: an orphan or stale index finds no note, so no sheet (Safeguard 3).
         (openNoteBlock?.let { model?.blocks?.getOrNull(it) } as? FootnoteDefinitionBlock)?.let { note ->
             FootnoteSheet(
@@ -872,6 +924,70 @@ private fun rememberLingering(scrolling: Boolean): Boolean {
         }
     }
     return lingering
+}
+
+// How long the Jump offer bar stays before it dismisses itself.
+internal const val JUMP_OFFER_LINGER_MS = 5_000L
+
+/**
+ * The small bar a tapped `#heading` link shows: "Jump to <heading>" with a coral Jump button and a
+ * dismiss ×, or "Section not found" when the link names no heading. Brand tokens only: the surface
+ * follows the theme, the button is the coral accent.
+ */
+@Composable
+private fun JumpOfferBar(offer: JumpOffer, onJump: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    val c = mdColors()
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = c.secondarySurface,
+        shadowElevation = 6.dp,
+        modifier = modifier.widthIn(max = 520.dp).fillMaxWidth(),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        ) {
+            Text(
+                text = if (offer.headingText != null) {
+                    stringResource(R.string.preview_jump_to, offer.headingText)
+                } else {
+                    stringResource(R.string.preview_section_not_found)
+                },
+                color = c.primaryText,
+                fontSize = 15.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (offer.blockIndex != null) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = c.accent,
+                    modifier = Modifier
+                        .padding(start = 12.dp)
+                        .clickable(role = Role.Button, onClick = onJump)
+                        .semantics { contentDescription = offer.headingText.orEmpty() },
+                ) {
+                    Text(
+                        text = stringResource(R.string.preview_jump),
+                        color = c.onAccent,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                    )
+                }
+            }
+            Icon(
+                imageVector = Icons.Outlined.Close,
+                contentDescription = stringResource(R.string.preview_jump_dismiss_description),
+                tint = c.secondaryText,
+                modifier = Modifier
+                    .size(40.dp)
+                    .clickable(role = Role.Button, onClick = onDismiss)
+                    .padding(9.dp),
+            )
+        }
+    }
 }
 
 /**
@@ -1169,6 +1285,7 @@ private fun MarkwonAdapter.show(
     val markdown = model as? ReaderModel.Markdown
     details.load(model?.content.orEmpty(), markdown?.details.orEmpty())
     anchors.byAnchor = markdown?.anchors.orEmpty()
+    anchors.targets = markdown?.anchorTargets.orEmpty()
     seams.seams = markdown?.seams ?: ParagraphSeams.NONE
     setParsedMarkdown(markwon, model?.blocks.orEmpty())
 }

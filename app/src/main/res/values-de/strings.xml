@@ -166,6 +166,10 @@
     <string name="preview_landed_top">Dokumentanfang</string>
     <string name="preview_landed_bottom">Dokumentende</string>
     <string name="preview_scroll_percent">%1$d%%</string>
+    <string name="preview_jump">Springen</string>
+    <string name="preview_jump_to">Springen zu %1$s</string>
+    <string name="preview_section_not_found">Abschnitt nicht gefunden</string>
+    <string name="preview_jump_dismiss_description">Schließen</string>
     <string name="settings_title">Einstellungen</string>
     <string name="settings_subtitle">Passen Sie Ihr Leseerlebnis an</string>
     <string name="settings_close">Einstellungen schließen</string>

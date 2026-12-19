@@ -361,6 +361,10 @@
     <string name="preview_landed_bottom">End of document</string>
     <!-- Scroll position badge: %1$d is how far through the document the reader is, as a whole percentage (e.g. "37%"). -->
     <string name="preview_scroll_percent">%1$d%%</string>
+    <string name="preview_jump">Jump</string>
+    <string name="preview_jump_to">Jump to %1$s</string>
+    <string name="preview_section_not_found">Section not found</string>
+    <string name="preview_jump_dismiss_description">Dismiss</string>
 
     <!-- ===== Settings, licenses, feedback ===== -->
     <!-- SettingsScreen: header title, also the pane title TalkBack speaks (noun, screen name). -->

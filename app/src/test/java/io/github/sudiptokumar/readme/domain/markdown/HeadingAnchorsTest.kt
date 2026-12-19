@@ -113,4 +113,44 @@ class HeadingAnchorsTest {
         assertNull(HeadingAnchors.blockIndexOf(targets, "#"))
         assertNull(HeadingAnchors.blockIndexOf(targets, "hello-world"))
     }
+
+    // --- resolveOffer (the Jump bar) ---
+
+    private val offerTargets = HeadingAnchors.targetList(
+        document(
+            "# Spec\n\n## SECTION 1: ADMIN PANEL REQUIREMENTS\n\nText.\n\n" +
+                "## SECTION 2: USER PANEL REQUIREMENTS\n\nText.\n\n## Appendix\n",
+        ),
+    )
+
+    @Test
+    fun `an exact anchor offers its heading with its text`() {
+        val offer = HeadingAnchors.resolveOffer(offerTargets, "#section-1-admin-panel-requirements")
+        assertEquals("SECTION 1: ADMIN PANEL REQUIREMENTS", offer?.headingText)
+        assertEquals(1, offer?.blockIndex)
+    }
+
+    @Test
+    fun `a table-of-contents link that drops the section prefix still offers the heading`() {
+        val offer = HeadingAnchors.resolveOffer(offerTargets, "#admin-panel-requirements")
+        assertEquals("SECTION 1: ADMIN PANEL REQUIREMENTS", offer?.headingText)
+    }
+
+    @Test
+    fun `a link with extra words around a heading slug still offers it`() {
+        val offer = HeadingAnchors.resolveOffer(offerTargets, "#the-appendix-section")
+        assertEquals("Appendix", offer?.headingText)
+    }
+
+    @Test
+    fun `a close word overlap offers the best heading, a weak one offers nothing`() {
+        // Two of three words shared with SECTION 2's heading, in a different order.
+        assertEquals(
+            "SECTION 2: USER PANEL REQUIREMENTS",
+            HeadingAnchors.resolveOffer(offerTargets, "#requirements-user-panel")?.headingText,
+        )
+        assertNull(HeadingAnchors.resolveOffer(offerTargets, "#billing-and-invoices"))
+        assertNull(HeadingAnchors.resolveOffer(offerTargets, "#"))
+        assertNull(HeadingAnchors.resolveOffer(offerTargets, "appendix"))
+    }
 }
