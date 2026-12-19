@@ -129,7 +129,7 @@ class JsonAutoDetectTest {
     @Test
     fun `an explicit text fence is never auto-detected`() {
         assertNull(highlighting.engineFor("text", coloursAtBind = true, literal = jsonObject))
-        assertNull(highlighting.engineFor("plain", coloursAtBind = false, literal = jsonObject))
+        assertNull(highlighting.engineFor("plain", coloursAtBind = true, literal = jsonObject))
         val text = bind("text", jsonObject).text
         assertNotEquals(DarkColorScheme.codeSyntax.string.toArgb(), colourAt(text, "\"uuid\""))
     }
