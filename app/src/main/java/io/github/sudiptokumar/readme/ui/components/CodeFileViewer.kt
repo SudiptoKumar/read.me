@@ -86,7 +86,7 @@ fun CodeFileViewer(
     displayName: String,
     documentUri: Uri?,
     highlighting: CodeHighlighting,
-    documentKey: String = documentUri?.toString() ?: displayName,
+    documentKey: Any = documentUri?.toString() ?: displayName,
     fontScale: Float = 1f,
     wrapDefault: Boolean = false,
     searchMatches: SearchMatches = SearchMatches.EMPTY,
