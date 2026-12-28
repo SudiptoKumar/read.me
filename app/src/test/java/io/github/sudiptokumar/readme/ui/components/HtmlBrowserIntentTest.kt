@@ -3,9 +3,12 @@
 
 package io.github.sudiptokumar.readme.ui.components
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -33,6 +36,27 @@ class HtmlBrowserIntentTest {
         assertEquals(
             "io.github.sudiptokumar.readme.MainActivity",
             (excluded?.first() as android.content.ComponentName).className,
+        )
+    }
+
+    @Test
+    fun aFileUriIsNeverHandedToTheBrowserAsIs() {
+        // Regression: startActivity with a file:// URI throws FileUriExposedException.
+        val context: Context = ApplicationProvider.getApplicationContext()
+        val file = Uri.parse("file:///storage/emulated/0/Download/index.html")
+        val target = browserTarget(context, file, "<p>hi</p>", "index.html")
+        assertNotEquals("file", target?.scheme)
+        assertEquals("content", target?.scheme)
+    }
+
+    @Test
+    fun aContentUriPassesThroughAndAnUnsavedDocumentUsesTheCacheCopy() {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        val content = Uri.parse("content://pl.example.files/index.html")
+        assertEquals(content, browserTarget(context, content, "<p>hi</p>", "index.html"))
+        assertEquals(
+            "content",
+            browserTarget(context, null, "<p>hi</p>", "index.html")?.scheme,
         )
     }
 }

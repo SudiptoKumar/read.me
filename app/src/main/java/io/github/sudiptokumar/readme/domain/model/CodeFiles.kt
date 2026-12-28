@@ -55,6 +55,7 @@ object CodeFiles {
         "gnumakefile" to "makefile",
         "cmakelists.txt" to null,
         ".env" to "ini",
+        ".envrc" to "bash",
         ".gitignore" to null,
         ".dockerignore" to null,
         ".editorconfig" to "ini",
@@ -75,9 +76,17 @@ object CodeFiles {
         return name.substring(dot + 1).lowercase()
     }
 
+    /** Dockerfile.dev / Containerfile.prod style variants are still Dockerfiles. */
+    private fun bareVariantLanguage(name: String): String? = when {
+        name.startsWith("dockerfile.") -> "dockerfile"
+        name.startsWith("containerfile.") -> "containerfile"
+        name.startsWith(".env.") -> "ini"
+        else -> null
+    }
+
     fun kindOf(displayName: String): DocumentKind {
         val name = baseName(displayName).lowercase()
-        if (name in BARE_NAMES || name.startsWith(".env.")) return DocumentKind.CODE
+        if (name in BARE_NAMES || bareVariantLanguage(name) != null) return DocumentKind.CODE
         return when (val ext = extensionOf(displayName)) {
             in MARKDOWN_EXTENSIONS -> DocumentKind.MARKDOWN
             in PLAIN_EXTENSIONS -> DocumentKind.PLAIN_TEXT
@@ -91,7 +100,7 @@ object CodeFiles {
     fun languageOf(displayName: String): String? {
         val name = baseName(displayName).lowercase()
         if (name in BARE_NAMES) return BARE_NAMES[name]
-        if (name.startsWith(".env.")) return "ini"
+        bareVariantLanguage(name)?.let { return it }
         return LANGUAGES[extensionOf(displayName)]
     }
 
@@ -102,6 +111,9 @@ object CodeFiles {
 
     /** Short label for the viewer header, e.g. `PYTHON`, `HTML`, `CSV`. */
     fun labelOf(displayName: String): String {
+        val name = baseName(displayName).lowercase()
+        if (name.startsWith("dockerfile.")) return "DOCKERFILE"
+        if (name.startsWith("containerfile.")) return "CONTAINERFILE"
         val ext = extensionOf(displayName)
         if (ext.isNotEmpty()) return ext.uppercase()
         return baseName(displayName).removePrefix(".").uppercase().ifEmpty { "CODE" }

@@ -30,6 +30,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.TextDecrease
 import androidx.compose.material.icons.filled.TextIncrease
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Switch
@@ -41,6 +42,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -68,6 +70,8 @@ import io.github.sudiptokumar.readme.rendering.CodeHighlighting
 import io.github.sudiptokumar.readme.rendering.CodeRun
 import io.github.sudiptokumar.readme.ui.theme.mdColors
 import java.io.ByteArrayInputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * The code-file reader: full colour syntax from the same Prism4j / TextMate engines that colour
@@ -82,6 +86,7 @@ fun CodeFileViewer(
     displayName: String,
     documentUri: Uri?,
     highlighting: CodeHighlighting,
+    documentKey: String = documentUri?.toString() ?: displayName,
     fontScale: Float = 1f,
     wrapDefault: Boolean = false,
     searchMatches: SearchMatches = SearchMatches.EMPTY,
@@ -89,8 +94,11 @@ fun CodeFileViewer(
     modifier: Modifier = Modifier,
 ) {
     val isHtml = CodeFiles.isHtml(displayName)
-    var showPreview by rememberSaveable(displayName) { mutableStateOf(false) }
-    var javaScript by rememberSaveable(displayName) { mutableStateOf(false) }
+    // Keyed by document identity, not display name: two index.html files in different
+    // folders must not share state, and JavaScript defaults off for every file opened
+    // (remember, not rememberSaveable, so it never survives into a new open).
+    var showPreview by remember(documentKey) { mutableStateOf(false) }
+    var javaScript by remember(documentKey) { mutableStateOf(false) }
     val context = LocalContext.current
     val noBrowser = stringResource(R.string.code_no_browser)
 
@@ -180,8 +188,16 @@ fun CsvFileViewer(
     var showTable by rememberSaveable(displayName) { mutableStateOf(true) }
     var fontFactor by rememberSaveable(displayName) { mutableFloatStateOf(1f) }
     val context = LocalContext.current
-    val table = remember(content, displayName) {
-        CsvParser.parse(content, CodeFiles.delimiterOf(displayName))
+    // Parsing runs off the main thread: a multi-megabyte CSV must not stall the UI.
+    val table by produceState<io.github.sudiptokumar.readme.domain.model.CsvTable?>(
+        initialValue = null,
+        content,
+        displayName,
+    ) {
+        value = null
+        value = withContext(Dispatchers.Default) {
+            CsvParser.parse(content, CodeFiles.delimiterOf(displayName))
+        }
     }
 
     Column(modifier = modifier.fillMaxSize().background(mdColors().primaryBackground)) {
@@ -207,10 +223,20 @@ fun CsvFileViewer(
             }
         }
         if (showTable) {
-            if (table.truncated) {
-                Notice(stringResource(R.string.code_table_large_notice, table.rows.size))
+            val parsed = table
+            if (parsed == null) {
+                Box(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator()
+                }
+            } else {
+                if (parsed.truncated) {
+                    Notice(stringResource(R.string.code_table_large_notice, parsed.rows.size))
+                }
+                CsvTableView(parsed.rows, fontScale * fontFactor, Modifier.weight(1f).fillMaxWidth())
             }
-            CsvTableView(table.rows, fontScale * fontFactor, Modifier.weight(1f).fillMaxWidth())
         } else {
             CodeLines(
                 content = content,
@@ -550,10 +576,10 @@ private fun copyAll(context: Context, label: String, content: String) {
 
 /**
  * Offline HTML preview. Remote loads are refused (the app has no internet permission anyway),
- * JavaScript is off until the user turns it on, and linked files beside the document load only
- * when Android lets this app read them: a `file:` document resolves its folder, a `content:`
- * document's siblings are tried through the content resolver and quietly 404 when the grant
- * covers only the one file. Navigation to the web is blocked.
+ * JavaScript is off until the user turns it on for this document, and only linked files in
+ * the document's own folder (or below it) on the same scheme and authority are served, and
+ * only when Android lets this app read them; anything else quietly 404s. Navigation to the
+ * web, and to files outside that folder, is blocked.
  */
 @Composable
 private fun HtmlPreview(
@@ -588,8 +614,12 @@ private fun HtmlPreview(
         }
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                val scheme = request.url.scheme?.lowercase()
-                return scheme !in setOf("file", "content", "data", "about", "blob")
+                val url = request.url
+                return when (url.scheme?.lowercase()) {
+                    "data", "about", "blob" -> false
+                    "file", "content" -> !isSiblingResource(documentUri, url)
+                    else -> true
+                }
             }
 
             override fun shouldInterceptRequest(
@@ -600,8 +630,10 @@ private fun HtmlPreview(
                 return when (url.scheme?.lowercase()) {
                     "http", "https", "ws", "wss", "ftp" ->
                         WebResourceResponse("text/plain", "UTF-8", ByteArrayInputStream(ByteArray(0)))
-                    "content" -> siblingResponse(context, url)
-                    else -> null // file:, data:, blob: load as the WebView normally would
+                    // file: and content: subresources go through the sibling check too, so a
+                    // page cannot reach outside its own folder by absolute URI.
+                    "content", "file" -> siblingResponse(context, documentUri, url)
+                    else -> null // data:, blob: load as the WebView normally would
                 }
             }
         }
@@ -610,10 +642,34 @@ private fun HtmlPreview(
     AndroidView(factory = { webView }, modifier = modifier)
 }
 
-/** A linked file beside a `content:` document, or an empty 404 when the grant does not cover it. */
+/**
+ * True only when [url] sits in [documentUri]'s own folder or below it, on the same scheme
+ * and authority. A page must not be able to read arbitrary `content:`/`file:` URIs (other
+ * apps' providers, other folders) just because this app holds some grant. `..` segments are
+ * refused outright, and an unsaved document (no URI) has no siblings at all.
+ */
+internal fun isSiblingResource(documentUri: Uri?, url: Uri): Boolean {
+    if (documentUri == null) return false
+    if (!documentUri.scheme.equals(url.scheme, ignoreCase = true)) return false
+    if (documentUri.authority != url.authority) return false
+    val documentPath = documentUri.path ?: return false
+    val path = url.path ?: return false
+    if (path.split('/').any { it == ".." }) return false
+    val folder = documentPath.substringBeforeLast('/', missingDelimiterValue = "")
+    if (path == documentPath) return true
+    // A document at the root has only root-level siblings, not the whole provider.
+    return if (folder.isEmpty()) {
+        !path.removePrefix("/").contains('/')
+    } else {
+        path.startsWith("$folder/")
+    }
+}
+
+/** A linked file beside the document, or an empty 404 when it is not a sibling / not granted. */
 @Suppress("TooGenericExceptionCaught")
-private fun siblingResponse(context: Context, url: Uri): WebResourceResponse {
+private fun siblingResponse(context: Context, documentUri: Uri?, url: Uri): WebResourceResponse {
     val empty = { WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", emptyMap(), ByteArrayInputStream(ByteArray(0))) }
+    if (!isSiblingResource(documentUri, url)) return empty()
     return try {
         val stream = context.contentResolver.openInputStream(url) ?: return empty()
         val ext = MimeTypeMap.getFileExtensionFromUrl(url.toString())

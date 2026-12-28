@@ -62,6 +62,19 @@ class CodeFilesTest {
     }
 
     @Test
+    fun bareNameVariantsAndMixedCase() {
+        assertEquals(DocumentKind.CODE, CodeFiles.kindOf("Dockerfile.dev"))
+        assertEquals("dockerfile", CodeFiles.languageOf("Dockerfile.dev"))
+        assertEquals("DOCKERFILE", CodeFiles.labelOf("Dockerfile.dev"))
+        assertEquals("containerfile", CodeFiles.languageOf("Containerfile.prod"))
+        assertEquals(DocumentKind.CODE, CodeFiles.kindOf(".envrc"))
+        assertEquals("bash", CodeFiles.languageOf(".envrc"))
+        assertEquals(DocumentKind.CODE, CodeFiles.kindOf("file.Py"))
+        assertEquals("python", CodeFiles.languageOf("file.Py"))
+        assertTrue(CodeFiles.isHtml("index.Html"))
+    }
+
+    @Test
     fun directOpenSetCoversNamedExtensions() {
         listOf("html", "py", "ts", "csv", "txt", "md", "json", "sh").forEach {
             assertTrue(it, it in CodeFiles.directOpenExtensions)

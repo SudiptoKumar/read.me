@@ -54,6 +54,18 @@ class CsvParserTest {
         assertEquals(3, exact.rows.size)
         assertFalse(exact.truncated)
     }
+
+    @Test
+    fun aHugeFieldIsCappedAndStructureSurvives() {
+        val huge = "x".repeat(100_000)
+        val table = CsvParser.parse("a,$huge,b\n1,2,3", ',', maxFieldChars = 10)
+        assertEquals(listOf("a", "x".repeat(10), "b"), table.rows[0])
+        assertEquals(listOf("1", "2", "3"), table.rows[1])
+        assertTrue(table.truncated)
+        // A quoted huge field still finds its closing quote and the next column.
+        val quoted = CsvParser.parse("\"$huge\",tail", ',', maxFieldChars = 5)
+        assertEquals(listOf("x".repeat(5), "tail"), quoted.rows[0])
+    }
 }
 
 class CodePreviewTest {

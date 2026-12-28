@@ -13,6 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * **M-242.** The share sheet lists the app only when the type the sender puts on an `ACTION_SEND`
@@ -103,12 +104,54 @@ class MainActivityShareFilterTest {
             "index.html", "style.css", "app.js", "main.py", "app.ts", "Main.kt", "data.csv",
             "data.tsv", "notes.txt", "config.json", "run.sh", "query.sql", "Main.java",
             "lib.rs", "index.php", "app.rb", "main.go", "ci.yml", "Cargo.toml", "Dockerfile",
-            ".env", "INDEX.HTML", "MAIN.PY", "my.file.name.py",
+            ".env", "INDEX.HTML", "MAIN.PY", "my.file.name.py", "Dockerfile.dev", ".envrc",
+            ".env.local", "Makefile", "file.Py", "file.Html", "a.b.c.d.py",
         )
         val misses = names.filterNot { name ->
             opens(Intent.ACTION_VIEW, Uri.parse("content://pl.example.files/a/$name"), null)
         }
         assertEquals(emptyList<String>(), misses)
+        // Deep bare names, and lookalikes that must not match.
+        assertTrue(
+            opens(
+                Intent.ACTION_VIEW,
+                Uri.parse("file:///storage/emulated/0/Download/Dockerfile"),
+                null,
+            ),
+        )
+        assertFalse(opens(Intent.ACTION_VIEW, Uri.parse("content://pl.example.files/a/NotDockerfile"), null))
+        assertFalse(opens(Intent.ACTION_VIEW, Uri.parse("content://pl.example.files/a/copy"), null))
+        assertFalse(opens(Intent.ACTION_VIEW, Uri.parse("content://pl.example.files/a/main.py.bak"), null))
+    }
+
+    /**
+     * API 30 has no `android:pathSuffix`, so the simple-glob patterns alone must carry direct
+     * open there: Android's glob has no backtracking (`.*` stops at the first occurrence of
+     * the next literal), which is why the manifest carries one pattern per dot/slash count.
+     * Mixed-case extensions and names with more than three dots are the documented API 26-30
+     * limit; those still open through the MIME-type filter or the in-app picker.
+     */
+    @Config(sdk = [30])
+    @Test
+    fun codePathsResolveWithNoTypeBeforePathSuffixExisted() {
+        val uris = listOf(
+            "content://pl.example.files/a/Dockerfile",
+            "content://pl.example.files/a/my.file.name.py",
+            "content://pl.example.files/a/Dockerfile.dev",
+            "content://pl.example.files/a/.envrc",
+            "content://pl.example.files/a/b.c.HTML",
+            "file:///storage/emulated/0/Download/Makefile",
+        )
+        val misses = uris.filterNot { opens(Intent.ACTION_VIEW, Uri.parse(it), null) }
+        assertEquals(emptyList<String>(), misses)
+        // The MIME route still covers the documented pre-31 gaps.
+        assertTrue(
+            opens(
+                Intent.ACTION_VIEW,
+                Uri.parse("content://pl.example.files/a/file.Py"),
+                "text/x-python",
+            ),
+        )
     }
 
     @Test

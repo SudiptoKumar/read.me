@@ -25,7 +25,16 @@ object CsvParser {
     const val MAX_ROWS = 2_000
     const val MAX_COLUMNS = 100
 
-    fun parse(content: String, delimiter: Char, maxRows: Int = MAX_ROWS, maxColumns: Int = MAX_COLUMNS): CsvTable {
+    /** A single field is capped too: one huge cell must not be held (or drawn) whole. */
+    const val MAX_FIELD_CHARS = 4_096
+
+    fun parse(
+        content: String,
+        delimiter: Char,
+        maxRows: Int = MAX_ROWS,
+        maxColumns: Int = MAX_COLUMNS,
+        maxFieldChars: Int = MAX_FIELD_CHARS,
+    ): CsvTable {
         val rows = ArrayList<List<String>>()
         var truncated = false
         var row = ArrayList<String>()
@@ -33,6 +42,10 @@ object CsvParser {
         var inQuotes = false
         var fieldQuoted = false
         var i = 0
+
+        fun appendField(c: Char) {
+            if (field.length < maxFieldChars) field.append(c) else truncated = true
+        }
 
         fun endField() {
             if (row.size < maxColumns) row.add(field.toString()) else truncated = true
@@ -51,11 +64,11 @@ object CsvParser {
             when {
                 inQuotes -> when {
                     c == '"' && i + 1 < content.length && content[i + 1] == '"' -> {
-                        field.append('"')
+                        appendField('"')
                         i++
                     }
                     c == '"' -> inQuotes = false
-                    else -> field.append(c)
+                    else -> appendField(c)
                 }
                 c == '"' && field.isEmpty() && !fieldQuoted -> {
                     inQuotes = true
@@ -67,7 +80,7 @@ object CsvParser {
                     endRow()
                 }
                 c == '\n' -> endRow()
-                else -> field.append(c)
+                else -> appendField(c)
             }
             i++
             if (rows.size >= maxRows && truncated) {

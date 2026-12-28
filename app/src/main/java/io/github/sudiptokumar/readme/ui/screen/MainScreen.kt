@@ -1223,6 +1223,7 @@ fun MainScreen(
                                             content = currentDocument.value!!.content,
                                             displayName = currentDocument.value!!.displayName,
                                             documentUri = currentDocument.value!!.uri,
+                                            documentKey = currentDocument.value!!.id,
                                             highlighting = remember(renderer) {
                                                 CodeHighlighting(
                                                     renderer.codeHighlighter,
