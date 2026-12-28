@@ -96,4 +96,31 @@ class MainActivityShareFilterTest {
         assertFalse(opens(Intent.ACTION_VIEW, Uri.parse("content://pl.example.files/a/photo.png"), null))
         assertFalse(opens(Intent.ACTION_VIEW, Uri.parse("content://pl.example.files/a/photo.png"), "image/png"))
     }
+
+    @Test
+    fun codeCsvAndHtmlPathsResolveWithNoType() {
+        val names = listOf(
+            "index.html", "style.css", "app.js", "main.py", "app.ts", "Main.kt", "data.csv",
+            "data.tsv", "notes.txt", "config.json", "run.sh", "query.sql", "Main.java",
+            "lib.rs", "index.php", "app.rb", "main.go", "ci.yml", "Cargo.toml", "Dockerfile",
+            ".env", "INDEX.HTML", "MAIN.PY", "my.file.name.py",
+        )
+        val misses = names.filterNot { name ->
+            opens(Intent.ACTION_VIEW, Uri.parse("content://pl.example.files/a/$name"), null)
+        }
+        assertEquals(emptyList<String>(), misses)
+    }
+
+    @Test
+    fun codeTypesResolveForViewAndShare() {
+        val types = listOf(
+            "text/html", "text/css", "text/javascript", "application/json", "text/csv",
+            "text/tab-separated-values", "text/x-python", "text/x-java-source",
+        )
+        val misses = types.filterNot { type ->
+            opens(Intent.ACTION_VIEW, Uri.parse("content://pl.example.files/a/file"), type) &&
+                shareResolvesToMainActivity(type)
+        }
+        assertEquals(emptyList<String>(), misses)
+    }
 }

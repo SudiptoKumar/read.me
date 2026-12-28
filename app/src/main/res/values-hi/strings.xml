@@ -114,7 +114,7 @@
     <string name="welcome_open_file">फ़ाइल खोलें</string>
     <string name="welcome_create_file">नई फ़ाइल</string>
     <string name="welcome_browse_all_files">फ़ाइल नहीं दिख रही? सभी फ़ाइलें देखें</string>
-    <string name="welcome_supports_md">.md फ़ाइलें समर्थित हैं</string>
+    <string name="welcome_supports_md">.md, कोड, CSV और .txt फ़ाइलों का समर्थन करता है</string>
     <string name="welcome_settings_description">सेटिंग</string>
     <string name="welcome_clear_recents_title">हाल की फ़ाइलें साफ करें?</string>
     <string name="welcome_clear_recents_message">इससे आपकी हाल की सूची की सभी प्रविष्टियां हट जाएंगी. आपकी फ़ाइलें नहीं हटाई जाएंगी.</string>
@@ -324,4 +324,15 @@
     <string name="settings_portfolio_summary">sudiptokumar.vercel.app</string>
     <string name="settings_coffee">कॉफ़ी पिलाएँ</string>
     <string name="settings_coffee_summary">read.me के विकास में सहयोग करें</string>
+    <string name="code_wrap">लपेटें</string>
+    <string name="code_copy_all">सब कॉपी करें</string>
+    <string name="code_table">तालिका</string>
+    <string name="code_raw">कच्चा पाठ</string>
+    <string name="code_preview">पूर्वावलोकन</string>
+    <string name="code_browser">ब्राउज़र</string>
+    <string name="code_javascript">JavaScript चालू या बंद</string>
+    <string name="code_large_notice">बड़ी फ़ाइल: पहली %1$d पंक्तियाँ दिखाई जा रही हैं। खोज और सब कॉपी करें पूरी फ़ाइल को कवर करते हैं।</string>
+    <string name="code_table_large_notice">बड़ी तालिका: पहली %1$d पंक्तियाँ दिखाई जा रही हैं। कच्चा पाठ फ़ाइल को ही दिखाता है।</string>
+    <string name="code_no_browser">इस फ़ाइल को खोलने के लिए कोई ब्राउज़र नहीं मिला।</string>
+    <string name="code_html_note">पूर्वावलोकन ऑफ़लाइन काम करता है। इसके बगल की जुड़ी फ़ाइलें तब लोड होती हैं जब Android उनकी पहुँच देता है; ब्राउज़र उन्हें रोक सकता है।</string>
 </resources>

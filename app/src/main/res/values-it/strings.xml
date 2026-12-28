@@ -115,7 +115,7 @@
     <string name="welcome_open_file">Apri file</string>
     <string name="welcome_create_file">Nuovo file</string>
     <string name="welcome_browse_all_files">Non vedi il tuo file? Sfoglia tutti i file</string>
-    <string name="welcome_supports_md">Supporta i file .md</string>
+    <string name="welcome_supports_md">Supporta file .md, di codice, CSV e .txt</string>
     <string name="welcome_settings_description">Impostazioni</string>
     <string name="welcome_clear_recents_title">Cancellare i file recenti?</string>
     <string name="welcome_clear_recents_message">Rimuove tutte le voci dall\'elenco Recenti. I tuoi file non vengono eliminati.</string>
@@ -333,4 +333,15 @@
     <string name="settings_portfolio_summary">sudiptokumar.vercel.app</string>
     <string name="settings_coffee">Offrimi un caffè</string>
     <string name="settings_coffee_summary">Sostieni lo sviluppo di read.me</string>
+    <string name="code_wrap">A capo</string>
+    <string name="code_copy_all">Copia tutto</string>
+    <string name="code_table">Tabella</string>
+    <string name="code_raw">Grezzo</string>
+    <string name="code_preview">Anteprima</string>
+    <string name="code_browser">Nel browser</string>
+    <string name="code_javascript">JavaScript attivo o no</string>
+    <string name="code_large_notice">File grande: vengono mostrate le prime %1$d righe. Cerca e Copia tutto coprono tutto il file.</string>
+    <string name="code_table_large_notice">Tabella grande: vengono mostrate le prime %1$d righe. Grezzo mostra il file stesso.</string>
+    <string name="code_no_browser">Nessun browser trovato per aprire questo file.</string>
+    <string name="code_html_note">L’anteprima funziona offline. I file collegati accanto si caricano quando Android ne consente l’accesso; un browser può bloccarli.</string>
 </resources>

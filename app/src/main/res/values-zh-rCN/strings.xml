@@ -113,7 +113,7 @@
     <string name="welcome_open_file">打开文件</string>
     <string name="welcome_create_file">新建文件</string>
     <string name="welcome_browse_all_files">找不到您的文件？浏览所有文件</string>
-    <string name="welcome_supports_md">支持 .md 文件</string>
+    <string name="welcome_supports_md">支持 .md、代码、CSV 和 .txt 文件</string>
     <string name="welcome_settings_description">设置</string>
     <string name="welcome_clear_recents_title">要清除最近的文件吗？</string>
     <string name="welcome_clear_recents_message">此操作会移除“最近”列表中的所有条目。您的文件不会被删除。</string>
@@ -315,4 +315,15 @@
     <string name="settings_portfolio_summary">sudiptokumar.vercel.app</string>
     <string name="settings_coffee">请我喝杯咖啡</string>
     <string name="settings_coffee_summary">支持 read.me 的开发</string>
+    <string name="code_wrap">换行</string>
+    <string name="code_copy_all">复制全部</string>
+    <string name="code_table">表格</string>
+    <string name="code_raw">原文</string>
+    <string name="code_preview">预览</string>
+    <string name="code_browser">浏览器</string>
+    <string name="code_javascript">JavaScript 开关</string>
+    <string name="code_large_notice">文件较大：仅显示前 %1$d 行。搜索和复制全部仍涵盖整个文件。</string>
+    <string name="code_table_large_notice">表格较大：仅显示前 %1$d 行。原文显示文件本身。</string>
+    <string name="code_no_browser">未找到可打开此文件的浏览器。</string>
+    <string name="code_html_note">预览可离线使用。旁边链接的文件在 Android 允许访问时加载；浏览器可能会阻止它们。</string>
 </resources>

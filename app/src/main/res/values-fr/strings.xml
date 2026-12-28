@@ -115,7 +115,7 @@
     <string name="welcome_open_file">Ouvrir un fichier</string>
     <string name="welcome_create_file">Nouveau fichier</string>
     <string name="welcome_browse_all_files">Vous ne voyez pas votre fichier ? Parcourir tous les fichiers</string>
-    <string name="welcome_supports_md">Prend en charge les fichiers .md</string>
+    <string name="welcome_supports_md">Prend en charge les fichiers .md, code, CSV et .txt</string>
     <string name="welcome_settings_description">Paramètres</string>
     <string name="welcome_clear_recents_title">Effacer les fichiers récents ?</string>
     <string name="welcome_clear_recents_message">Cela supprime toutes les entrées de votre liste Récents. Vos fichiers ne sont pas supprimés.</string>
@@ -333,4 +333,15 @@
     <string name="settings_portfolio_summary">sudiptokumar.vercel.app</string>
     <string name="settings_coffee">Offrir un café</string>
     <string name="settings_coffee_summary">Soutenir le développement de read.me</string>
+    <string name="code_wrap">Retour à la ligne</string>
+    <string name="code_copy_all">Tout copier</string>
+    <string name="code_table">Tableau</string>
+    <string name="code_raw">Brut</string>
+    <string name="code_preview">Aperçu</string>
+    <string name="code_browser">Navigateur</string>
+    <string name="code_javascript">JavaScript activé ou non</string>
+    <string name="code_large_notice">Fichier volumineux : les %1$d premières lignes sont affichées. La recherche et Tout copier couvrent tout le fichier.</string>
+    <string name="code_table_large_notice">Grand tableau : les %1$d premières lignes sont affichées. Brut montre le fichier lui-même.</string>
+    <string name="code_no_browser">Aucun navigateur trouvé pour ouvrir ce fichier.</string>
+    <string name="code_html_note">L’aperçu fonctionne hors ligne. Les fichiers liés à côté se chargent si Android autorise leur accès ; un navigateur peut les bloquer.</string>
 </resources>

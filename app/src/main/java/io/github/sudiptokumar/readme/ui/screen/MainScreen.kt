@@ -91,12 +91,15 @@ import io.github.sudiptokumar.readme.domain.model.RenderMode
 import io.github.sudiptokumar.readme.domain.model.ThemeMode
 import io.github.sudiptokumar.readme.domain.model.effectiveTheme
 import io.github.sudiptokumar.readme.domain.model.versionLabel
+import io.github.sudiptokumar.readme.rendering.CodeHighlighting
 import io.github.sudiptokumar.readme.rendering.MarkwonRenderer
 import io.github.sudiptokumar.readme.rendering.mermaid.MermaidDiagramRenderer
 import io.github.sudiptokumar.readme.repository.StrandedSlot
 import io.github.sudiptokumar.readme.ui.components.AccessibleCodeEditor
 import io.github.sudiptokumar.readme.ui.components.AppLanguage
 import io.github.sudiptokumar.readme.ui.components.COFFEE_URL
+import io.github.sudiptokumar.readme.ui.components.CodeFileViewer
+import io.github.sudiptokumar.readme.ui.components.CsvFileViewer
 import io.github.sudiptokumar.readme.ui.components.EditorController
 import io.github.sudiptokumar.readme.ui.components.FileNameText
 import io.github.sudiptokumar.readme.ui.components.HeadingsDrawer
@@ -1169,7 +1172,13 @@ fun MainScreen(
                                     // mislabel .md as application/octet-stream are served by the
                                     // "Browse all files" fallback below (onOpenAnyFile).
                                     filePickerLauncher.launch(
-                                        arrayOf("text/markdown", "text/plain", "text/*"),
+                                        arrayOf(
+                                            "text/markdown", "text/plain", "text/*",
+                                            "application/octet-stream", "application/json",
+                                            "application/javascript", "application/xml",
+                                            "application/yaml", "application/toml",
+                                            "application/x-sh", "application/sql",
+                                        ),
                                     )
                                 },
                                 // M-91: a blank document straight in the editor. No picker here
@@ -1209,7 +1218,42 @@ fun MainScreen(
                                     // (like the editor already does) — otherwise a scrolled-to
                                     // search match near the document end is painted correctly but
                                     // hidden behind the keyboard with no room to scroll above it.
-                                    MarkdownPreview(
+                                    if (renderMode.value == RenderMode.CODE) {
+                                        CodeFileViewer(
+                                            content = currentDocument.value!!.content,
+                                            displayName = currentDocument.value!!.displayName,
+                                            documentUri = currentDocument.value!!.uri,
+                                            highlighting = remember(renderer) {
+                                                CodeHighlighting(
+                                                    renderer.codeHighlighter,
+                                                    scope = null,
+                                                    prism4j = renderer.prism4jHighlighter,
+                                                )
+                                            },
+                                            fontScale = previewFontScale.value,
+                                            wrapDefault = wrapCodeLines.value,
+                                            searchMatches = searchMatches.value,
+                                            currentMatchIndex = currentMatchIndex.value,
+                                            modifier = Modifier.fillMaxSize().imePadding(),
+                                        )
+                                    } else if (renderMode.value == RenderMode.CSV) {
+                                        CsvFileViewer(
+                                            content = currentDocument.value!!.content,
+                                            displayName = currentDocument.value!!.displayName,
+                                            highlighting = remember(renderer) {
+                                                CodeHighlighting(
+                                                    renderer.codeHighlighter,
+                                                    scope = null,
+                                                    prism4j = renderer.prism4jHighlighter,
+                                                )
+                                            },
+                                            fontScale = previewFontScale.value,
+                                            wrapDefault = wrapCodeLines.value,
+                                            searchMatches = searchMatches.value,
+                                            currentMatchIndex = currentMatchIndex.value,
+                                            modifier = Modifier.fillMaxSize().imePadding(),
+                                        )
+                                    } else MarkdownPreview(
                                         modifier = Modifier.fillMaxSize().imePadding(),
                                         model = readerModel.value?.takeIf {
                                             it.content === currentDocument.value!!.content
@@ -1291,7 +1335,9 @@ fun MainScreen(
                                             fontScale = editorFontScale.value,
                                             fontSet = fontSet,
                                             themeMode = shownTheme,
-                                            plainText = plainToggleAvailable.value,
+                                            plainText = plainToggleAvailable.value ||
+                                                renderMode.value == RenderMode.CODE ||
+                                                renderMode.value == RenderMode.CSV,
                                             scrollPosition = editorScroll.value,
                                             onScrollChanged = { position ->
                                                 viewModel.updateEditorScroll(position)

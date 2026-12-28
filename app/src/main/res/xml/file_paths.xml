@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the HTML-preview cache copy is ever shared, read-only, to a browser the user picks. -->
+<paths>
+    <cache-path name="html_preview" path="html-preview/" />
+</paths>

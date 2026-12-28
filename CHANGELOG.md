@@ -10,6 +10,24 @@ read.me releases and are not listed here.
 
 ## [Unreleased]
 
+## [1.0.6] - 2026-12-29
+
+- Code, CSV and plain-text files now open directly in read.me: tap an
+  HTML, CSS, JavaScript, TypeScript, Python, Java, Kotlin, C/C++, C#,
+  PHP, Ruby, Go, Rust, Swift, SQL, JSON, XML, YAML, TOML, shell, INI,
+  Dockerfile, Gradle, log, TXT or CSV/TSV file in any file manager and
+  it opens here, with full colour syntax highlighting, line numbers,
+  wrap toggle, copy-all, font size and in-file search. Very large
+  files show a capped preview with a clear notice.
+- CSV and TSV files open as a table with a sticky header row, with a
+  Raw view for the source. Quoted fields with commas and newlines are
+  handled.
+- HTML files get a Preview beside the code: an offline in-app preview
+  (JavaScript off until you turn it on, no remote loads) and a Browser
+  button that opens the file in your default browser. Linked files
+  beside the HTML load when Android allows access to them; a browser
+  may block local linked files.
+
 ## [1.0.5] - 2026-12-19
 
 - Code blocks with no language that clearly contain JSON — for example

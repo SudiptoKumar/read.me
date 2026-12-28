@@ -1,0 +1,1 @@
+Code, CSV and TXT files now open directly in read.me with full colour syntax highlighting, line numbers, wrap, copy-all and search. CSV/TSV open as a table with a Raw view. HTML files get an offline in-app Preview (JavaScript off until you turn it on) and a Browser button to open in your default browser.
