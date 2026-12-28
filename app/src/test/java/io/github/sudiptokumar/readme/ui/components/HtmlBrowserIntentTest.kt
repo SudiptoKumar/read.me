@@ -47,16 +47,19 @@ class HtmlBrowserIntentTest {
         val target = browserTarget(context, file, "<p>hi</p>", "index.html")
         assertNotEquals("file", target?.scheme)
         assertEquals("content", target?.scheme)
-    }
-
-    @Test
-    fun aContentUriPassesThroughAndAnUnsavedDocumentUsesTheCacheCopy() {
-        val context: Context = ApplicationProvider.getApplicationContext()
-        val content = Uri.parse("content://pl.example.files/index.html")
-        assertEquals(content, browserTarget(context, content, "<p>hi</p>", "index.html"))
+        // An unsaved document takes the same cache-copy route. (Same test/context:
+        // FileProvider caches its roots per authority, so a second Robolectric
+        // sandbox with a different cache dir cannot reuse it.)
         assertEquals(
             "content",
             browserTarget(context, null, "<p>hi</p>", "index.html")?.scheme,
         )
+    }
+
+    @Test
+    fun aContentUriPassesThrough() {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        val content = Uri.parse("content://pl.example.files/index.html")
+        assertEquals(content, browserTarget(context, content, "<p>hi</p>", "index.html"))
     }
 }

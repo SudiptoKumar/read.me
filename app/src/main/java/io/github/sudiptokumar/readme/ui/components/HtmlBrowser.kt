@@ -58,8 +58,7 @@ fun openHtmlInBrowser(context: Context, documentUri: Uri?, content: String, disp
 fun browserTarget(context: Context, documentUri: Uri?, content: String, displayName: String): Uri? =
     when (documentUri?.scheme?.lowercase()) {
         "content" -> documentUri
-        "file" -> documentUri?.let { fileProviderUri(context, it) }
-            ?: cacheCopyUri(context, content, displayName)
+        "file" -> fileProviderUri(context, documentUri) ?: cacheCopyUri(context, content, displayName)
         else -> cacheCopyUri(context, content, displayName)
     }
 

@@ -128,7 +128,7 @@ class MainActivityShareFilterTest {
      * API 30 has no `android:pathSuffix`, so the simple-glob patterns alone must carry direct
      * open there: Android's glob has no backtracking (`.*` stops at the first occurrence of
      * the next literal), which is why the manifest carries one pattern per dot/slash count.
-     * Mixed-case extensions and names with more than three dots are the documented API 26-30
+     * Odd mixed-case extensions (.pY) and names with more than four dots are the documented API 26-30
      * limit; those still open through the MIME-type filter or the in-app picker.
      */
     @Config(sdk = [30])
