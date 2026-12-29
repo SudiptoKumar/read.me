@@ -6,10 +6,8 @@ package io.github.sudiptokumar.readme.ui
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithText
 import io.github.sudiptokumar.readme.ui.components.WelcomeScreen
 import io.github.sudiptokumar.readme.ui.theme.DarkColorScheme
 import io.github.sudiptokumar.readme.ui.theme.LocalMDColors
@@ -21,14 +19,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * M-126 — a load that fails must say so, and must keep saying so on the screen the user is left
- * looking at.
- *
- * **Why this asserts on the welcome screen and not on the toast.** The toast clears itself after
- * 2.8 s. A user whose file failed to open is then sitting on a welcome screen with no document and
- * no explanation, which is the state that reads as "the app is broken" — the exact complaint this
- * row exists to prevent. The persistent line is the part that survives the toast, so it is the part
- * worth pinning.
+ * v1.0.8 (Karn): home stays clean. No permanent red "Couldn't open that file" line and no
+ * "Supports .md, code, CSV and .txt files" footer. A failed open is a short toast only.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -38,27 +30,14 @@ class WelcomeLoadErrorTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private fun show(message: String?) {
+    @Test
+    fun homeShowsNoPermanentErrorOrSupportsFooter() {
         composeRule.setContent {
             CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
-                WelcomeScreen(loadErrorMessage = message)
+                WelcomeScreen()
             }
         }
-    }
-
-    @Test
-    fun aFailedOpenIsStatedOnTheWelcomeScreen() {
-        show("Couldn't open that file")
-
-        composeRule.onNodeWithText("Couldn't open that file").assertIsDisplayed()
-    }
-
-    @Test
-    fun withNoFailureTheWelcomeScreenSaysNothingExtra() {
-        // The default must leave the resting screen exactly as it was — this is what keeps every
-        // existing golden valid, the same construction `isLoading` uses.
-        show(null)
-
         composeRule.onAllNodesWithText("Couldn't open that file").assertCountEquals(0)
+        composeRule.onAllNodesWithText("Supports .md, code, CSV and .txt files").assertCountEquals(0)
     }
 }

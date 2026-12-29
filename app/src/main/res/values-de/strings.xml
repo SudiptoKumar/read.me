@@ -114,7 +114,6 @@
     <string name="welcome_open_file">Datei öffnen</string>
     <string name="welcome_create_file">Neue Datei</string>
     <string name="welcome_browse_all_files">Ihre Datei fehlt? Alle Dateien durchsuchen</string>
-    <string name="welcome_supports_md">Unterstützt .md-, Code-, CSV- und .txt-Dateien</string>
     <string name="welcome_settings_description">Einstellungen</string>
     <string name="welcome_clear_recents_title">Kürzlich geöffnete Dateien leeren?</string>
     <string name="welcome_clear_recents_message">Dadurch wird jeder Eintrag aus Ihrer Liste „Kürzlich geöffnet“ entfernt. Ihre Dateien werden nicht gelöscht.</string>
@@ -261,15 +260,15 @@
     <string name="files_mark_all_seen">Alle als gesehen markieren</string>
     <string name="files_remove_folder">Ordner entfernen</string>
     <string name="files_section_folders">Ordner</string>
-    <string name="files_section_markdown">Markdown-Dateien</string>
+    <string name="files_section_markdown">Dateien</string>
     <string name="files_selected">Ausgewählt</string>
     <string name="files_folder_unavailable">nicht verfügbar</string>
     <string name="files_no_folders_title">Keine Ordner hinzugefügt</string>
-    <string name="files_no_folders_body">Fügen Sie einen Ordner hinzu, um Markdown-Dateien zu durchsuchen.</string>
+    <string name="files_no_folders_body">Fügen Sie einen Ordner hinzu, um Ihre Dateien zu durchsuchen.</string>
     <string name="files_unavailable">Ordner nicht verfügbar. Er wurde verschoben oder seine Berechtigung wurde entfernt.</string>
     <string name="files_find_again">Erneut suchen</string>
     <string name="files_remove">Entfernen</string>
-    <string name="files_no_notes">Keine Markdown-Dateien in diesem Ordner.</string>
+    <string name="files_no_notes">Keine Dateien in diesem Ordner.</string>
     <string name="files_loading">Wird geladen</string>
     <string name="files_message_already_listed">Dieser Ordner ist bereits in der Liste.</string>
     <string name="files_message_not_a_folder">Nur Ordner können hinzugefügt werden.</string>

@@ -34,7 +34,11 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.TableChart
+import androidx.compose.material.icons.outlined.TextSnippet
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.CircularProgressIndicator
@@ -74,6 +78,8 @@ import androidx.compose.ui.unit.sp
 import io.github.sudiptokumar.readme.R
 import io.github.sudiptokumar.readme.domain.folders.Ago
 import io.github.sudiptokumar.readme.domain.folders.Mark
+import io.github.sudiptokumar.readme.domain.model.CodeFiles
+import io.github.sudiptokumar.readme.domain.model.DocumentKind
 import io.github.sudiptokumar.readme.ui.theme.mdColors
 import io.github.sudiptokumar.readme.viewmodel.FileRowUi
 import io.github.sudiptokumar.readme.viewmodel.FolderMessage
@@ -85,7 +91,7 @@ import kotlinx.coroutines.delay
 /** How long a message about a refused folder stays up, like the app's error toast. */
 private const val MESSAGE_MS = 2800L
 
-/** Indent per subfolder level in the Markdown files tree. */
+/** Indent per subfolder level in the files tree. */
 private val LEVEL_INDENT = 16.dp
 
 /** The slot left of a row's icon: the chevron of a folder, the N or U mark of a note (M1, M2). */
@@ -95,7 +101,7 @@ private const val UNAVAILABLE_ALPHA = 0.5f
 
 /**
  * M-162b: the Files screen (spec sections 2, 3 and 3b; section 6 Android). The added folders, one
- * ticked, and the ticked folder's Markdown files as a tree with New and Updated marks. A full
+ * ticked, and the ticked folder's supported files as a tree with New and Updated marks. A full
  * screen like Settings; state in, events out, no logic here: the rows arrive already built.
  * [openNoteId] is the note the reader shows, which keeps the grey highlight (M8).
  * Colours come only from the token layer (Safeguard 4).
@@ -296,7 +302,7 @@ private fun FolderListRow(folder: FolderRowUi, onClick: () -> Unit) {
     }
 }
 
-/** The area under "Markdown files": the tree, or what stands in for it (F4, F6, never a silent empty list). */
+/** The area under "Files": the tree, or what stands in for it (F4, F6, never a silent empty list). */
 @Suppress("LongParameterList")
 private fun LazyListScope.listingItems(
     listing: ListingUi,
@@ -393,7 +399,13 @@ private fun NoteTreeRow(row: FileRowUi.Note, open: Boolean, onClick: () -> Unit)
         }
         Spacer(Modifier.width(4.dp))
         Icon(
-            imageVector = Icons.Outlined.Description,
+            imageVector = when {
+                CodeFiles.isHtml(row.name) -> Icons.Outlined.Language
+                CodeFiles.kindOf(row.name) == DocumentKind.CSV -> Icons.Outlined.TableChart
+                CodeFiles.kindOf(row.name) == DocumentKind.CODE -> Icons.Outlined.Code
+                CodeFiles.kindOf(row.name) == DocumentKind.PLAIN_TEXT -> Icons.Outlined.TextSnippet
+                else -> Icons.Outlined.Description
+            },
             contentDescription = null,
             tint = c.secondaryText,
             modifier = Modifier.size(18.dp),

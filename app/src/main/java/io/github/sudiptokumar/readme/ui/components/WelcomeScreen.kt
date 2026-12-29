@@ -260,17 +260,7 @@ fun WelcomeScreen(
      * redesign; see that row.
      */
     isLoading: Boolean = false,
-    /**
-     * The reason the last open attempt failed, or null if none. **M-126.** Shown as a persistent
-     * line here rather than only as a toast, because this is where a user whose file failed to
-     * open actually ends up: a toast that clears itself after 2.8s leaves them looking at a
-     * welcome screen with no document and no explanation, which is what they read as "the app is
-     * broken". It stays until the next open attempt.
-     *
-     * Defaults to null, so every existing call site and every golden renders exactly as before —
-     * the same construction `isLoading` uses above.
-     */
-    loadErrorMessage: String? = null,
+    // v1.0.8: a failed open is a short toast only; home never keeps a permanent red line.
     /**
      * Why the last document was not reopened at launch, or null. Set when the previous reopen never
      * finished (crash-loop guard); said once. Defaults to null, so every existing call site and
@@ -467,19 +457,6 @@ fun WelcomeScreen(
                                                 fontSize = 13.sp,
                                             )
                                         }
-                                    }
-                                    // M-126: a failed open says so, and keeps saying so. Colour from
-                                    // the token layer only (Safeguard 4); rendered only when a load has
-                                    // actually failed, so the resting layout and every golden are
-                                    // untouched.
-                                    if (loadErrorMessage != null) {
-                                        Spacer(Modifier.height(16.dp))
-                                        Text(
-                                            text = loadErrorMessage,
-                                            color = c.error,
-                                            fontSize = 13.sp,
-                                            textAlign = TextAlign.Center,
-                                        )
                                     }
                                     NotReopenedNote(notReopenedMessage)
                                     // M-177/M-174: between the fallback link and Recent. In the slot below
@@ -678,41 +655,6 @@ fun WelcomeScreen(
                         Spacer(Modifier.height(96.dp))
                     }
 
-                    // Footer: line 📄 line / "Supports .md files" — bottom of the >=viewport box.
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = 28.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Box(
-                                Modifier.height(
-                                    1.dp,
-                                ).width(36.dp).background(c.secondaryText.copy(alpha = 0.25f)),
-                            )
-                            Icon(
-                                imageVector = Icons.Outlined.Description,
-                                contentDescription = null,
-                                tint = c.secondaryText.copy(alpha = 0.5f),
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Box(
-                                Modifier.height(
-                                    1.dp,
-                                ).width(36.dp).background(c.secondaryText.copy(alpha = 0.25f)),
-                            )
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            text = stringResource(R.string.welcome_supports_md),
-                            color = c.secondaryText.copy(alpha = 0.6f),
-                            fontSize = 13.sp,
-                        )
-                    }
                 }
             }
         }

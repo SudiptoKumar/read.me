@@ -114,7 +114,6 @@
     <string name="welcome_open_file">फ़ाइल खोलें</string>
     <string name="welcome_create_file">नई फ़ाइल</string>
     <string name="welcome_browse_all_files">फ़ाइल नहीं दिख रही? सभी फ़ाइलें देखें</string>
-    <string name="welcome_supports_md">.md, कोड, CSV और .txt फ़ाइलों का समर्थन करता है</string>
     <string name="welcome_settings_description">सेटिंग</string>
     <string name="welcome_clear_recents_title">हाल की फ़ाइलें साफ करें?</string>
     <string name="welcome_clear_recents_message">इससे आपकी हाल की सूची की सभी प्रविष्टियां हट जाएंगी. आपकी फ़ाइलें नहीं हटाई जाएंगी.</string>
@@ -261,15 +260,15 @@
     <string name="files_mark_all_seen">सभी को देखा हुआ चिह्नित करें</string>
     <string name="files_remove_folder">फ़ोल्डर हटाएं</string>
     <string name="files_section_folders">फ़ोल्डर</string>
-    <string name="files_section_markdown">Markdown फ़ाइलें</string>
+    <string name="files_section_markdown">फ़ाइलें</string>
     <string name="files_selected">चयनित</string>
     <string name="files_folder_unavailable">अनुपलब्ध</string>
     <string name="files_no_folders_title">कोई फ़ोल्डर नहीं जोड़ा गया</string>
-    <string name="files_no_folders_body">Markdown फ़ाइलें ब्राउज़ करने के लिए फ़ोल्डर जोड़ें.</string>
+    <string name="files_no_folders_body">अपनी फ़ाइलें देखने के लिए एक फ़ोल्डर जोड़ें.</string>
     <string name="files_unavailable">फ़ोल्डर उपलब्ध नहीं है. वह हटा दिया गया है या उसकी अनुमति हटा दी गई है.</string>
     <string name="files_find_again">फिर से ढूंढें</string>
     <string name="files_remove">हटाएं</string>
-    <string name="files_no_notes">इस फ़ोल्डर में कोई Markdown फ़ाइल नहीं है.</string>
+    <string name="files_no_notes">इस फ़ोल्डर में कोई फ़ाइल नहीं है.</string>
     <string name="files_loading">लोड हो रहा है</string>
     <string name="files_message_already_listed">वह फ़ोल्डर पहले से सूची में है.</string>
     <string name="files_message_not_a_folder">केवल फ़ोल्डर जोड़े जा सकते हैं.</string>

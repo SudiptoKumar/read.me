@@ -250,7 +250,6 @@
     <!-- Low-emphasis link below the buttons: opens the file picker unfiltered. Imperative verb phrase at the end. -->
     <string name="welcome_browse_all_files">Can\'t see your file? Browse all files</string>
     <!-- Footer line under the divider; ".md" is a file extension and stays as written. -->
-    <string name="welcome_supports_md">Supports .md, code, CSV and .txt files</string>
     <!-- Content description (spoken by TalkBack) of the gear icon that opens app Settings. Noun. -->
     <string name="welcome_settings_description">Settings</string>
 
@@ -563,15 +562,15 @@
     <string name="files_mark_all_seen">Mark all as seen</string>
     <string name="files_remove_folder">Remove folder</string>
     <string name="files_section_folders">Folders</string>
-    <string name="files_section_markdown">Markdown files</string>
+    <string name="files_section_markdown">Files</string>
     <string name="files_selected">Selected</string>
     <string name="files_folder_unavailable">unavailable</string>
     <string name="files_no_folders_title">No folders added</string>
-    <string name="files_no_folders_body">Add a folder to browse Markdown files.</string>
+    <string name="files_no_folders_body">Add a folder to browse your files.</string>
     <string name="files_unavailable">Folder unavailable. It moved or its permission was removed.</string>
     <string name="files_find_again">Find again</string>
     <string name="files_remove">Remove</string>
-    <string name="files_no_notes">No Markdown files in this folder.</string>
+    <string name="files_no_notes">No files in this folder.</string>
     <string name="files_loading">Loading</string>
     <string name="files_message_already_listed">That folder is already in the list.</string>
     <string name="files_message_not_a_folder">Only folders can be added.</string>

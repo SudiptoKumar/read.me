@@ -113,7 +113,6 @@
     <string name="welcome_open_file">打开文件</string>
     <string name="welcome_create_file">新建文件</string>
     <string name="welcome_browse_all_files">找不到您的文件？浏览所有文件</string>
-    <string name="welcome_supports_md">支持 .md、代码、CSV 和 .txt 文件</string>
     <string name="welcome_settings_description">设置</string>
     <string name="welcome_clear_recents_title">要清除最近的文件吗？</string>
     <string name="welcome_clear_recents_message">此操作会移除“最近”列表中的所有条目。您的文件不会被删除。</string>
@@ -259,15 +258,15 @@
     <string name="files_mark_all_seen">全部标记为已查看</string>
     <string name="files_remove_folder">移除文件夹</string>
     <string name="files_section_folders">文件夹</string>
-    <string name="files_section_markdown">Markdown 文件</string>
+    <string name="files_section_markdown">文件</string>
     <string name="files_selected">已选定</string>
     <string name="files_folder_unavailable">不可用</string>
     <string name="files_no_folders_title">尚未添加文件夹</string>
-    <string name="files_no_folders_body">添加文件夹以浏览 Markdown 文件。</string>
+    <string name="files_no_folders_body">添加文件夹以浏览您的文件。</string>
     <string name="files_unavailable">文件夹不可用。它已被移动，或其权限已被移除。</string>
     <string name="files_find_again">重新查找</string>
     <string name="files_remove">移除</string>
-    <string name="files_no_notes">此文件夹中没有 Markdown 文件。</string>
+    <string name="files_no_notes">此文件夹中没有文件。</string>
     <string name="files_loading">正在加载</string>
     <string name="files_message_already_listed">该文件夹已在列表中。</string>
     <string name="files_message_not_a_folder">只能添加文件夹。</string>

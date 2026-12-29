@@ -182,4 +182,19 @@ object CodeFiles {
     /** Every extension the app opens directly; the manifest test pins the filters to this set. */
     val directOpenExtensions: Set<String> =
         MARKDOWN_EXTENSIONS + PLAIN_EXTENSIONS + LANGUAGES.keys
+
+    /**
+     * Whether a folder listing should show [displayName]: every type the app opens directly
+     * (Markdown, plain text, CSV/TSV, HTML and code), plus bare code names like Dockerfile.
+     * A name that is only an extension (".md") is not a file. Hidden dotfiles stay hidden in
+     * folder listings, so ".env" is not listed there even though it opens directly.
+     */
+    fun isSupportedFile(displayName: String): Boolean {
+        val name = baseName(displayName)
+        if (name.startsWith(".")) return false
+        if (name.lowercase() in BARE_NAMES) return true
+        val ext = extensionOf(name)
+        return ext.isNotEmpty() && ext in directOpenExtensions &&
+            name.length > ext.length + 1
+    }
 }

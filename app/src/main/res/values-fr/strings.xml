@@ -115,7 +115,6 @@
     <string name="welcome_open_file">Ouvrir un fichier</string>
     <string name="welcome_create_file">Nouveau fichier</string>
     <string name="welcome_browse_all_files">Vous ne voyez pas votre fichier ? Parcourir tous les fichiers</string>
-    <string name="welcome_supports_md">Prend en charge les fichiers .md, code, CSV et .txt</string>
     <string name="welcome_settings_description">Paramètres</string>
     <string name="welcome_clear_recents_title">Effacer les fichiers récents ?</string>
     <string name="welcome_clear_recents_message">Cela supprime toutes les entrées de votre liste Récents. Vos fichiers ne sont pas supprimés.</string>
@@ -263,15 +262,15 @@
     <string name="files_mark_all_seen">Tout marquer comme vu</string>
     <string name="files_remove_folder">Supprimer le dossier</string>
     <string name="files_section_folders">Dossiers</string>
-    <string name="files_section_markdown">Fichiers Markdown</string>
+    <string name="files_section_markdown">Fichiers</string>
     <string name="files_selected">Sélectionné</string>
     <string name="files_folder_unavailable">non disponible</string>
     <string name="files_no_folders_title">Aucun dossier ajouté</string>
-    <string name="files_no_folders_body">Ajoutez un dossier pour parcourir les fichiers Markdown.</string>
+    <string name="files_no_folders_body">Ajoutez un dossier pour parcourir vos fichiers.</string>
     <string name="files_unavailable">Dossier non disponible. Il a été déplacé ou son autorisation a été supprimée.</string>
     <string name="files_find_again">Rechercher à nouveau</string>
     <string name="files_remove">Supprimer</string>
-    <string name="files_no_notes">Aucun fichier Markdown dans ce dossier.</string>
+    <string name="files_no_notes">Aucun fichier dans ce dossier.</string>
     <string name="files_loading">Chargement</string>
     <string name="files_message_already_listed">Ce dossier figure déjà dans la liste.</string>
     <string name="files_message_not_a_folder">Seuls des dossiers peuvent être ajoutés.</string>

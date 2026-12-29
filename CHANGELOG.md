@@ -10,6 +10,16 @@ read.me releases and are not listed here.
 
 ## [Unreleased]
 
+## [1.0.8] - 2026-12-31
+
+- My folders now shows every file read.me can open, not only
+  Markdown: HTML, CSV, TXT and code files appear in their folders,
+  each with its own icon, and open with a tap.
+- Home is cleaner: the permanent red error line and the supports
+  footer are gone. If a file truly cannot open, a short message
+  shows and disappears. A remembered file that no longer opens is
+  forgotten quietly instead of showing an error at start.
+
 ## [1.0.7] - 2026-12-30
 
 - CSV and TSV files now open in read.me straight from your file
