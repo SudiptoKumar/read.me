@@ -264,8 +264,8 @@ class MarkdownViewModelRestoreGuardTest {
         awaitValue(true, "the restore never reached the read") { vm.fileLoadState.value is FileLoadState.Idle }
         settle()
 
-        // The clear write fails too, so the pointer stays — but still no error is shown.
-        assertEquals("the pointer stays when its clear fails", remembered, persisted())
+        // The flag clear fails, the pointer clear still lands — and no error is shown.
+        assertEquals("the stale pointer is forgotten", null, persisted())
         assertTrue("a failed restore must be silent", vm.fileLoadState.value !is FileLoadState.Error)
     }
 
