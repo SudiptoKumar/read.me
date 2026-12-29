@@ -1,0 +1,1 @@
+My folders now shows HTML, CSV, TXT and code files too, not only Markdown. Home is cleaner, with no permanent error line.

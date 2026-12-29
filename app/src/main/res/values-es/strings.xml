@@ -115,7 +115,6 @@
     <string name="welcome_open_file">Abrir archivo</string>
     <string name="welcome_create_file">Nuevo archivo</string>
     <string name="welcome_browse_all_files">¿No ves tu archivo? Explora todos los archivos</string>
-    <string name="welcome_supports_md">Admite archivos .md, de código, CSV y .txt</string>
     <string name="welcome_settings_description">Ajustes</string>
     <string name="welcome_clear_recents_title">¿Limpiar los archivos recientes?</string>
     <string name="welcome_clear_recents_message">Esto quita todas las entradas de tu lista de Recientes. Tus archivos no se eliminan.</string>
@@ -263,15 +262,15 @@
     <string name="files_mark_all_seen">Marcar todo como visto</string>
     <string name="files_remove_folder">Quitar carpeta</string>
     <string name="files_section_folders">Carpetas</string>
-    <string name="files_section_markdown">Archivos Markdown</string>
+    <string name="files_section_markdown">Archivos</string>
     <string name="files_selected">Seleccionado</string>
     <string name="files_folder_unavailable">no disponible</string>
     <string name="files_no_folders_title">No hay carpetas añadidas</string>
-    <string name="files_no_folders_body">Añade una carpeta para explorar archivos Markdown.</string>
+    <string name="files_no_folders_body">Añade una carpeta para explorar tus archivos.</string>
     <string name="files_unavailable">Carpeta no disponible. Se movió o se quitó su permiso.</string>
     <string name="files_find_again">Buscar de nuevo</string>
     <string name="files_remove">Quitar</string>
-    <string name="files_no_notes">No hay archivos Markdown en esta carpeta.</string>
+    <string name="files_no_notes">No hay archivos en esta carpeta.</string>
     <string name="files_loading">Cargando</string>
     <string name="files_message_already_listed">Esa carpeta ya está en la lista.</string>
     <string name="files_message_not_a_folder">Solo se pueden añadir carpetas.</string>
@@ -342,9 +341,8 @@
     <string name="code_table">Tabla</string>
     <string name="code_raw">Sin formato</string>
     <string name="code_preview">Vista previa</string>
-    <string name="code_browser">Navegador</string>
+    <string name="code_browser">Abrir en el navegador</string>
     <string name="code_large_notice">Archivo grande: se muestran las primeras %1$d líneas. Buscar y Copiar todo abarcan todo el archivo.</string>
     <string name="code_table_large_notice">Tabla grande: se muestran las primeras %1$d filas. Sin formato muestra el archivo en sí.</string>
     <string name="code_no_browser">No se encontró un navegador para abrir este archivo.</string>
-    <string name="code_html_note">La vista previa funciona sin conexión. Los archivos enlazados junto a este se cargan cuando Android permite acceder a ellos; un navegador puede bloquearlos.</string>
 </resources>

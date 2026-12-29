@@ -86,6 +86,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sudiptokumar.readme.R
 import io.github.sudiptokumar.readme.domain.markdown.PlainReason
 import io.github.sudiptokumar.readme.domain.markdown.ReaderModel
+import io.github.sudiptokumar.readme.domain.model.CodeFiles
 import io.github.sudiptokumar.readme.domain.model.EditorSupport
 import io.github.sudiptokumar.readme.domain.model.RenderMode
 import io.github.sudiptokumar.readme.domain.model.ThemeMode
@@ -108,6 +109,7 @@ import io.github.sudiptokumar.readme.ui.components.ImageFolderBannerView
 import io.github.sudiptokumar.readme.ui.components.LicensesScreen
 import io.github.sudiptokumar.readme.ui.components.MarkdownEditor
 import io.github.sudiptokumar.readme.ui.components.MarkdownPreview
+import io.github.sudiptokumar.readme.ui.components.openHtmlInBrowser
 import io.github.sudiptokumar.readme.ui.components.PORTFOLIO_URL
 import io.github.sudiptokumar.readme.ui.components.ReadMeToolbar
 import io.github.sudiptokumar.readme.ui.components.SearchBar
@@ -194,6 +196,15 @@ fun MainScreen(
     val previewFontScale = viewModel.previewFontScale.collectAsStateWithLifecycle()
     // How the reader renders the current document + whether the .txt toggle is offered.
     val renderMode = viewModel.renderMode.collectAsStateWithLifecycle()
+    // HTML preview (Karn, 2026-12-29): no tab bar; Preview/Open in browser are
+    // 3-dot menu items, preview replaces the code view until Back.
+    var htmlPreview by remember(currentDocument.value?.id) { mutableStateOf(false) }
+    val htmlDoc = currentDocument.value?.takeIf {
+        renderMode.value == RenderMode.CODE && CodeFiles.isHtml(it.displayName)
+    }
+    val htmlContext = LocalContext.current
+    val htmlNoBrowser = stringResource(R.string.code_no_browser)
+    BackHandler(enabled = htmlPreview && htmlDoc != null) { htmlPreview = false }
     val plainToggleAvailable = viewModel.plainToggleAvailable.collectAsStateWithLifecycle()
     val editorFontScale = viewModel.editorFontScale.collectAsStateWithLifecycle()
     val fontSetId = viewModel.fontSetId.collectAsStateWithLifecycle()
@@ -307,7 +318,6 @@ fun MainScreen(
     // decides that at the moment of the failure (it is the only place that knows whether a
     // document was open); this layer only supplies the words, and being ViewModel state it also
     // survives rotation, which a `remember` here would not.
-    val loadFailedWithNoDocument = viewModel.loadFailedWithNoDocument.collectAsStateWithLifecycle()
     // Set when the cold-start restore skipped the remembered file because the last attempt never
     // finished (crash-loop guard); the welcome screen says so.
     val lastFileNotReopened = viewModel.lastFileNotReopened.collectAsStateWithLifecycle()
@@ -547,9 +557,8 @@ fun MainScreen(
     // ⚠️ THE "never silent" CLAIM THIS COMMENT USED TO MAKE WAS SCOPED TO SAVES AND READ AS
     // GLOBAL, which is how M-126 survived: sitting above a `when` that omitted FileLoadState.Error,
     // it told the next reader that loads were covered when they were not. Saves and exports are
-    // covered by Safeguard 1. LOADS are covered by the Error branch below, added in M-126 — and a
-    // load failure needs MORE than this toast, because the user who hit one is looking at the
-    // welcome screen: see loadErrorMessage on WelcomeScreen, which persists after this clears.
+    // covered by Safeguard 1. LOADS are covered by the Error branch below. v1.0.8 (Karn): the
+    // toast is the whole report — it disappears, and home keeps no permanent red error line.
     androidx.compose.runtime.LaunchedEffect(fileLoadState.value) {
         when (fileLoadState.value) {
             is FileLoadState.SaveSuccess -> {
@@ -599,10 +608,7 @@ fun MainScreen(
                 viewModel.resetSaveState()
             }
             // M-126: every load failure was silent — this state had no consumer anywhere. The
-            // toast reports it wherever the user is (including with a document still open, where
-            // the welcome screen is not visible); `loadFailedWithNoDocument` then keeps the
-            // message on the welcome screen after the toast clears, but only in the case where
-            // the welcome screen is what the user is actually left looking at.
+            // toast reports it wherever the user is, then disappears. Home stays clean.
             //
             // The state's own `message` is deliberately NOT shown: it is `e.message ?: "Unknown
             // error"` straight off the caught exception, so it is either a framework string the
@@ -939,6 +945,14 @@ fun MainScreen(
                 onRedo = if (mode.value == ViewMode.EDITOR) ({ soraCodeEditor.redo() }) else null,
                 undoRedo = undoRedo.value,
                 onMenuOpenChanged = { readingBars.onMenuOpenChanged(it) },
+                onHtmlPreview = htmlDoc?.let { { htmlPreview = true } },
+                onHtmlBrowser = htmlDoc?.let { doc ->
+                    {
+                        if (!openHtmlInBrowser(htmlContext, doc.uri, doc.content, doc.displayName)) {
+                            Toast.makeText(htmlContext, htmlNoBrowser, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                },
             )
         }
 
@@ -1180,10 +1194,6 @@ fun MainScreen(
                                 // M-115: a restore is in flight and will emit its document over
                                 // anything created or opened meanwhile.
                                 isLoading = fileLoadState.value is FileLoadState.Loading,
-                                // M-126: a failed open is otherwise invisible here. Null unless
-                                // the failure actually left the user on this screen.
-                                loadErrorMessage =
-                                stringResource(R.string.main_load_failed).takeIf { loadFailedWithNoDocument.value },
                                 notReopenedMessage =
                                 stringResource(R.string.welcome_last_file_not_reopened)
                                     .takeIf { lastFileNotReopened.value },
@@ -1256,6 +1266,7 @@ fun MainScreen(
                                             wrapDefault = wrapCodeLines.value,
                                             searchMatches = searchMatches.value,
                                             currentMatchIndex = currentMatchIndex.value,
+                                            showHtmlPreview = htmlPreview,
                                             modifier = Modifier.fillMaxSize().imePadding(),
                                         )
                                     } else if (renderMode.value == RenderMode.CSV) {

@@ -96,6 +96,10 @@ fun ReadMeToolbar(
     onShowFolderPictures: (() -> Unit)? = null,
     // M-162b: opens the Files screen; no menu item when null.
     onOpenFiles: (() -> Unit)? = null,
+    // HTML files only (Karn, 2026-12-29): Preview / Open in browser live in the
+    // 3-dot menu, never as an extra tab bar over the code view.
+    onHtmlPreview: (() -> Unit)? = null,
+    onHtmlBrowser: (() -> Unit)? = null,
     // S8-A43: told when the ⋮ menu opens or closes, so full-screen reading keeps the bar while it is open.
     onMenuOpenChanged: (Boolean) -> Unit = {},
 ) {
@@ -190,6 +194,8 @@ fun ReadMeToolbar(
                     onTogglePlainView = onTogglePlainView,
                     onShowFolderPictures = onShowFolderPictures,
                     onOpenFiles = onOpenFiles,
+                    onHtmlPreview = onHtmlPreview,
+                    onHtmlBrowser = onHtmlBrowser,
                     onOpenChanged = onMenuOpenChanged,
                 )
                 // Settings moved off the toolbar to the Welcome screen.
@@ -339,6 +345,8 @@ private fun OverflowMenu(
     onTogglePlainView: () -> Unit = {},
     onShowFolderPictures: (() -> Unit)? = null,
     onOpenFiles: (() -> Unit)? = null,
+    onHtmlPreview: (() -> Unit)? = null,
+    onHtmlBrowser: (() -> Unit)? = null,
     onOpenChanged: (Boolean) -> Unit = {},
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -366,6 +374,24 @@ private fun OverflowMenu(
             modifier = Modifier.semantics { paneTitle = moreActions },
         ) {
             PopupWindowTitle(moreActions)
+            if (onHtmlPreview != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.code_preview)) },
+                    onClick = {
+                        expanded = false
+                        onHtmlPreview()
+                    },
+                )
+            }
+            if (onHtmlBrowser != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.code_browser)) },
+                    onClick = {
+                        expanded = false
+                        onHtmlBrowser()
+                    },
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.toolbar_save_copy_as_markdown)) },
                 onClick = {

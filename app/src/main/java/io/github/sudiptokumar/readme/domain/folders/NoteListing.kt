@@ -3,7 +3,7 @@
 
 package io.github.sudiptokumar.readme.domain.folders
 
-import java.util.Locale
+import io.github.sudiptokumar.readme.domain.model.CodeFiles
 
 /** One entry of a folder, as the folder source reports it. */
 data class ListedChild(
@@ -41,13 +41,11 @@ object NoteListing {
     /** Folders deeper than this below the root are not walked: a guard against a folder loop. */
     const val MAX_DEPTH = 64
 
-    private val noteExtensions = listOf(".md", ".markdown")
-
-    /** L1: `.md` or `.markdown` in any capitalisation, with a non-empty name in front. */
-    fun isNote(name: String): Boolean {
-        val lower = name.lowercase(Locale.ROOT)
-        return noteExtensions.any { lower.endsWith(it) && lower.length > it.length }
-    }
+    /**
+     * L1 (v1.0.8): every file type read.me opens directly is listed — Markdown, TXT, CSV/TSV,
+     * HTML and code — not only Markdown. A folder holding only an HTML file used to look empty.
+     */
+    fun isNote(name: String): Boolean = CodeFiles.isSupportedFile(name)
 
     /** L3: `.obsidian`, `.git`, `.trash` and every other name starting with a dot. */
     fun isHidden(name: String): Boolean = name.startsWith(".")

@@ -115,7 +115,6 @@
     <string name="welcome_open_file">Apri file</string>
     <string name="welcome_create_file">Nuovo file</string>
     <string name="welcome_browse_all_files">Non vedi il tuo file? Sfoglia tutti i file</string>
-    <string name="welcome_supports_md">Supporta file .md, di codice, CSV e .txt</string>
     <string name="welcome_settings_description">Impostazioni</string>
     <string name="welcome_clear_recents_title">Cancellare i file recenti?</string>
     <string name="welcome_clear_recents_message">Rimuove tutte le voci dall\'elenco Recenti. I tuoi file non vengono eliminati.</string>
@@ -263,15 +262,15 @@
     <string name="files_mark_all_seen">Segna tutto come visto</string>
     <string name="files_remove_folder">Rimuovi cartella</string>
     <string name="files_section_folders">Cartelle</string>
-    <string name="files_section_markdown">File Markdown</string>
+    <string name="files_section_markdown">File</string>
     <string name="files_selected">Selezionata</string>
     <string name="files_folder_unavailable">non disponibile</string>
     <string name="files_no_folders_title">Nessuna cartella aggiunta</string>
-    <string name="files_no_folders_body">Aggiungi una cartella per sfogliare i file Markdown.</string>
+    <string name="files_no_folders_body">Aggiungi una cartella per sfogliare i tuoi file.</string>
     <string name="files_unavailable">Cartella non disponibile. È stata spostata o il permesso è stato rimosso.</string>
     <string name="files_find_again">Trova di nuovo</string>
     <string name="files_remove">Rimuovi</string>
-    <string name="files_no_notes">Nessun file Markdown in questa cartella.</string>
+    <string name="files_no_notes">Nessun file in questa cartella.</string>
     <string name="files_loading">Caricamento</string>
     <string name="files_message_already_listed">Questa cartella è già nell\'elenco.</string>
     <string name="files_message_not_a_folder">Si possono aggiungere solo cartelle.</string>
@@ -342,9 +341,8 @@
     <string name="code_table">Tabella</string>
     <string name="code_raw">Grezzo</string>
     <string name="code_preview">Anteprima</string>
-    <string name="code_browser">Nel browser</string>
+    <string name="code_browser">Apri nel browser</string>
     <string name="code_large_notice">File grande: vengono mostrate le prime %1$d righe. Cerca e Copia tutto coprono tutto il file.</string>
     <string name="code_table_large_notice">Tabella grande: vengono mostrate le prime %1$d righe. Grezzo mostra il file stesso.</string>
     <string name="code_no_browser">Nessun browser trovato per aprire questo file.</string>
-    <string name="code_html_note">L’anteprima funziona offline. I file collegati accanto si caricano quando Android ne consente l’accesso; un browser può bloccarli.</string>
 </resources>

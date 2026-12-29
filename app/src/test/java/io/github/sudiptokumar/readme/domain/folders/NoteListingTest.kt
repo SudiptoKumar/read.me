@@ -69,15 +69,42 @@ class NoteListingTest {
     }
 
     @Test
-    fun `md and markdown in any case are notes, nothing else is`() {
+    fun `every supported type is listed, unsupported and hidden are not`() {
+        // v1.0.8: My folders shows all types read.me opens, not only Markdown. A folder with
+        // only an HTML file (Karn's PAGE folder) must not look empty.
         val source = FakeSource().apply {
             folder("r")
-            listOf("a.MD", "b.Markdown", "c.markdown", "d.md", "e.txt", "f.mdx", "g.md.bak", ".md", "h.pdf")
-                .forEach { add("r", it) }
+            listOf(
+                "a.MD", "b.Markdown", "c.markdown", "d.md", "e.txt", "f.html", "g.htm",
+                "h.csv", "i.tsv", "j.py", "k.js", "l.ts", "m.json", "n.yaml", "o.xml",
+                "p.css", "q.sh", "r.java", "s.kt", "Dockerfile", "Makefile",
+                "t.mdx", "u.md.bak", ".md", "v.pdf", "w.png", ".env",
+            ).forEach { add("r", it) }
         }
-        assertEquals(listOf("a.MD", "b.Markdown", "c.markdown", "d.md"), NoteListing.build("r", "r", source)!!.names())
+        assertEquals(
+            listOf(
+                "a.MD", "b.Markdown", "c.markdown", "d.md", "Dockerfile", "e.txt", "f.html",
+                "g.htm", "h.csv", "i.tsv", "j.py", "k.js", "l.ts", "m.json", "Makefile",
+                "n.yaml", "o.xml", "p.css", "q.sh", "r.java", "s.kt",
+            ),
+            NoteListing.build("r", "r", source)!!.names(),
+        )
         assertFalse(NoteListing.isNote(".markdown"))
         assertTrue(NoteListing.isNote("x.MarkDown"))
+        assertTrue(NoteListing.isNote("page.HTML"))
+        assertFalse(NoteListing.isNote("photo.png"))
+    }
+
+    @Test
+    fun `a folder holding only an HTML file is listed, not dropped`() {
+        val source = FakeSource().apply {
+            folder("r")
+            val page = add("r", "PAGE", isFolder = true)
+            add(page, "index.html")
+        }
+        val root = NoteListing.build("r", "r", source)!!
+        assertEquals(listOf("PAGE/"), root.names())
+        assertEquals(listOf("index.html"), root.folders.single().names())
     }
 
     @Test

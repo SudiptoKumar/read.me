@@ -228,18 +228,21 @@ class MarkdownViewModelRestoreGuardTest {
         assertEquals("the flag must be on disk before the read", listOf(true), repo.flagAtRead.toList())
 
         awaitValue(false, "a failed restore left the flag set") { marker() }
-        assertTrue("the failure must be reported", vm.fileLoadState.value is FileLoadState.Error)
-        assertEquals("the pointer stays: only a crash drops it", remembered, persisted())
+        // v1.0.8: a stale remembered file is forgotten quietly — no error state, no red home line.
+        assertTrue("a failed restore must be silent", vm.fileLoadState.value is FileLoadState.Idle)
+        assertEquals("the stale pointer is forgotten", null, persisted())
     }
 
     @Test
-    fun `a remembered file over the read limit is reported as too large`() {
+    fun `a remembered file over the read limit is forgotten quietly`() {
+        // v1.0.8: restore failures are silent whatever the cause; too-large is still reported
+        // when the user opens a file explicitly.
         val repo = Repo(failing = remembered, failure = FileTooLargeException("too big"))
         val vm = vmWith(repo)
 
-        awaitValue(true, "the load never failed") { vm.fileLoadState.value is FileLoadState.Error }
+        awaitValue(true, "the stale pointer was never forgotten") { persisted() == null }
 
-        assertEquals(true, (vm.fileLoadState.value as FileLoadState.Error).tooLarge)
+        assertTrue("a failed restore must be silent", vm.fileLoadState.value is FileLoadState.Idle)
     }
 
     @Test
@@ -258,10 +261,12 @@ class MarkdownViewModelRestoreGuardTest {
     fun `a restore that fails to read and cannot clear its flag does not crash`() {
         val vm = vmWith(Repo(failing = remembered), FailingWrites())
 
-        awaitValue(true, "the load never failed") { vm.fileLoadState.value is FileLoadState.Error }
+        awaitValue(true, "the restore never reached the read") { vm.fileLoadState.value is FileLoadState.Idle }
         settle()
 
-        assertEquals("the pointer stays: only a crash drops it", remembered, persisted())
+        // The flag clear fails, the pointer clear still lands — and no error is shown.
+        assertEquals("the stale pointer is forgotten", null, persisted())
+        assertTrue("a failed restore must be silent", vm.fileLoadState.value !is FileLoadState.Error)
     }
 
     @Test

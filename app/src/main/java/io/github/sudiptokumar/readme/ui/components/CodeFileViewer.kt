@@ -18,7 +18,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -93,71 +92,38 @@ fun CodeFileViewer(
     wrapDefault: Boolean = false,
     searchMatches: SearchMatches = SearchMatches.EMPTY,
     currentMatchIndex: Int = 0,
+    // HTML only: true while the offline preview (opened from the toolbar 3-dot
+    // menu) replaces the code view. No tab bar (Karn, 2026-12-29): an HTML file
+    // opens like any txt/md/code file, Preview/Browser live in the 3-dot menu.
+    showHtmlPreview: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val isHtml = CodeFiles.isHtml(displayName)
     // Keyed by document identity, not display name: two index.html files in different
     // folders must not share state, and JavaScript defaults off for every file opened
     // (remember, not rememberSaveable, so it never survives into a new open).
-    var showPreview by remember(documentKey) { mutableStateOf(false) }
     var javaScript by remember(documentKey) { mutableStateOf(false) }
-    val context = LocalContext.current
-    val noBrowser = stringResource(R.string.code_no_browser)
 
     Column(modifier = modifier.fillMaxSize().background(mdColors().codeBlockBg)) {
-        if (isHtml) {
-            // v1.0.7 (Karn phone test): compact symmetrical bar. Tabs left with tight
-            // padding, JS label + toggle pinned right and fully inside the screen;
-            // the old long "JavaScript on or off" label wrapped and pushed the
-            // toggle off the right edge at phone width.
+        if (isHtml && showHtmlPreview) {
+            // Preview-only slim row: JS toggle right, nothing else. System Back
+            // returns to the code view (handled in MainScreen).
             Row(
                 modifier = Modifier.fillMaxWidth().background(mdColors().secondarySurface)
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                    .padding(horizontal = 12.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                HtmlTab(
-                    text = CodeFiles.labelOf(displayName),
-                    selected = !showPreview,
-                    onClick = { showPreview = false },
-                )
-                HtmlTab(
-                    text = stringResource(R.string.code_preview),
-                    selected = showPreview,
-                    onClick = { showPreview = true },
-                )
-                HtmlTab(
-                    text = stringResource(R.string.code_browser),
-                    selected = false,
-                    onClick = {
-                        if (!openHtmlInBrowser(context, documentUri, content, displayName)) {
-                            Toast.makeText(context, noBrowser, Toast.LENGTH_LONG).show()
-                        }
-                    },
-                )
                 Box(modifier = Modifier.weight(1f))
-                if (showPreview) {
-                    Text(
-                        text = stringResource(R.string.code_javascript),
-                        color = if (javaScript) mdColors().accent else mdColors().secondaryText,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        modifier = Modifier.padding(end = 6.dp),
-                    )
-                    Switch(checked = javaScript, onCheckedChange = { javaScript = it })
-                }
+                Text(
+                    text = stringResource(R.string.code_javascript),
+                    color = if (javaScript) mdColors().accent else mdColors().secondaryText,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    modifier = Modifier.padding(end = 6.dp),
+                )
+                Switch(checked = javaScript, onCheckedChange = { javaScript = it })
             }
-        }
-        if (isHtml && showPreview) {
-            Text(
-                text = stringResource(R.string.code_html_note),
-                color = mdColors().secondaryText,
-                fontSize = 11.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().background(mdColors().secondarySurface)
-                    .padding(horizontal = 12.dp, vertical = 2.dp),
-            )
             HtmlPreview(
                 content = content,
                 documentUri = documentUri,
@@ -176,23 +142,6 @@ fun CodeFileViewer(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             )
         }
-    }
-}
-
-/** One compact tab in the HTML bar: accent + bold when selected, tight padding. */
-@Composable
-private fun HtmlTab(text: String, selected: Boolean, onClick: () -> Unit) {
-    TextButton(
-        onClick = onClick,
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-    ) {
-        Text(
-            text = text,
-            color = if (selected) mdColors().accent else mdColors().secondaryText,
-            fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
-            maxLines = 1,
-        )
     }
 }
 

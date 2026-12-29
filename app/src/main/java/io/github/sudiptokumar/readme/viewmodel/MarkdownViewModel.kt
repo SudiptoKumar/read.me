@@ -600,7 +600,7 @@ constructor(
             // Committed before the file is touched. A write that fails (a full disk) leaves the file
             // unguarded, but the restore is only a convenience: it still opens, as before this guard.
             guardWrite("set the restore flag") { storage.setRestoreInProgress(true) }
-            loadDocument(lastUri, claim, ReplacePolicy.IF_CLEAN)
+            loadDocument(lastUri, claim, ReplacePolicy.IF_CLEAN, silentFailure = true)
         } finally {
             // Only a document this restore put on screen keeps the flag, for the UI to clear once it
             // has drawn. A failed, superseded, refused or cancelled restore ends it here, and the
@@ -727,16 +727,23 @@ constructor(
         countsAsOpen: Boolean = false,
         discardsDraft: Boolean = false,
         handOver: Boolean = false,
+        silentFailure: Boolean = false,
     ) {
         try {
-            loadDocumentOrThrow(uri, claim, policy, countsAsOpen, discardsDraft, handOver)
+            loadDocumentOrThrow(uri, claim, policy, countsAsOpen, discardsDraft, handOver, silentFailure)
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             if (_fileLoadState.value is FileLoadState.Loading) finishLoad(claim, FileLoadState.Idle)
             throw e
         } catch (e: Exception) {
             if (_fileLoadState.value is FileLoadState.Loading && loadingClaim == claim) {
-                slot.markLoadFailure(true)
-                finishLoad(claim, FileLoadState.Error(e.message ?: "Unknown error"))
+                if (silentFailure) {
+                    // v1.0.8: a stale remembered file is forgotten quietly, never an error.
+                    guardWrite("forget the stale remembered file") { storage.clearLastFileUri() }
+                    finishLoad(claim, FileLoadState.Idle)
+                } else {
+                    slot.markLoadFailure(true)
+                    finishLoad(claim, FileLoadState.Error(e.message ?: "Unknown error"))
+                }
             } else {
                 android.util.Log.e("MarkdownViewModel", "load threw after its outcome was published", e)
             }
@@ -756,6 +763,7 @@ constructor(
         countsAsOpen: Boolean,
         discardsDraft: Boolean,
         handOver: Boolean,
+        silentFailure: Boolean = false,
     ) {
         // A new attempt retires the last failure's message (M-126) — one place, because this is
         // the single point every load passes through.
@@ -763,15 +771,24 @@ constructor(
         loadingClaim = claim
         _fileLoadState.value = FileLoadState.Loading
         val file = repository.readFile(uri).getOrElse { error ->
-            if (loadingClaim == claim) slot.markLoadFailure(true)
-            finishLoad(
-                claim,
-                // Fully qualified: an import would shift the ktlint baseline's pinned line number.
-                FileLoadState.Error(
-                    error.message ?: "Unknown error",
-                    tooLarge = error is io.github.sudiptokumar.readme.repository.FileTooLargeException,
-                ),
-            )
+            if (silentFailure) {
+                // v1.0.8 root cause: the startup restore retries the remembered last file; after
+                // an update or a moved file its URI permission is stale, the read fails, and the
+                // old code left a permanent red "Couldn't open that file" on home before the user
+                // tapped anything. A restore is a convenience: forget the stale pointer silently.
+                guardWrite("forget the stale remembered file") { storage.clearLastFileUri() }
+                finishLoad(claim, FileLoadState.Idle)
+            } else {
+                if (loadingClaim == claim) slot.markLoadFailure(true)
+                finishLoad(
+                    claim,
+                    // Fully qualified: an import would shift the ktlint baseline's pinned line number.
+                    FileLoadState.Error(
+                        error.message ?: "Unknown error",
+                        tooLarge = error is io.github.sudiptokumar.readme.repository.FileTooLargeException,
+                    ),
+                )
+            }
             return
         }
         val content = file.content
