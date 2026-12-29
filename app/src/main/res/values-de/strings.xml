@@ -336,5 +336,4 @@
     <string name="code_large_notice">Große Datei: Die ersten %1$d Zeilen werden gezeigt. Suche und Alles kopieren umfassen die ganze Datei.</string>
     <string name="code_table_large_notice">Große Tabelle: Die ersten %1$d Zeilen werden gezeigt. Rohtext zeigt die Datei selbst.</string>
     <string name="code_no_browser">Kein Browser zum Öffnen dieser Datei gefunden.</string>
-    <string name="code_html_note">Die Vorschau arbeitet offline. Verknüpfte Dateien daneben laden, wenn Android den Zugriff erlaubt; ein Browser kann sie blockieren.</string>
 </resources>

@@ -345,5 +345,4 @@
     <string name="code_large_notice">File grande: vengono mostrate le prime %1$d righe. Cerca e Copia tutto coprono tutto il file.</string>
     <string name="code_table_large_notice">Tabella grande: vengono mostrate le prime %1$d righe. Grezzo mostra il file stesso.</string>
     <string name="code_no_browser">Nessun browser trovato per aprire questo file.</string>
-    <string name="code_html_note">L’anteprima funziona offline. I file collegati accanto si caricano quando Android ne consente l’accesso; un browser può bloccarli.</string>
 </resources>

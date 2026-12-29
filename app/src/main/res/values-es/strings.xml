@@ -345,5 +345,4 @@
     <string name="code_large_notice">Archivo grande: se muestran las primeras %1$d líneas. Buscar y Copiar todo abarcan todo el archivo.</string>
     <string name="code_table_large_notice">Tabla grande: se muestran las primeras %1$d filas. Sin formato muestra el archivo en sí.</string>
     <string name="code_no_browser">No se encontró un navegador para abrir este archivo.</string>
-    <string name="code_html_note">La vista previa funciona sin conexión. Los archivos enlazados junto a este se cargan cuando Android permite acceder a ellos; un navegador puede bloquearlos.</string>
 </resources>

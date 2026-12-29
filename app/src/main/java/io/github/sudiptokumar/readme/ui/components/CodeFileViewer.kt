@@ -109,7 +109,8 @@ fun CodeFileViewer(
             // v1.0.7 (Karn phone test): compact symmetrical bar. Tabs left with tight
             // padding, JS label + toggle pinned right and fully inside the screen;
             // the old long "JavaScript on or off" label wrapped and pushed the
-            // toggle off the right edge at phone width.
+            // toggle off the right edge at phone width. No helper text line under
+            // the bar (Karn, 2026-12-29): one clean row only.
             Row(
                 modifier = Modifier.fillMaxWidth().background(mdColors().secondarySurface)
                     .padding(horizontal = 12.dp, vertical = 4.dp),
@@ -149,15 +150,6 @@ fun CodeFileViewer(
             }
         }
         if (isHtml && showPreview) {
-            Text(
-                text = stringResource(R.string.code_html_note),
-                color = mdColors().secondaryText,
-                fontSize = 11.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().background(mdColors().secondarySurface)
-                    .padding(horizontal = 12.dp, vertical = 2.dp),
-            )
             HtmlPreview(
                 content = content,
                 documentUri = documentUri,
