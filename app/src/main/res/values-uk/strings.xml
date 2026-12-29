@@ -350,7 +350,7 @@
     <string name="code_table">Таблиця</string>
     <string name="code_raw">Сирий текст</string>
     <string name="code_preview">Попередній перегляд</string>
-    <string name="code_browser">Браузер</string>
+    <string name="code_browser">Відкрити у браузері</string>
     <string name="code_large_notice">Великий файл: показано перші %1$d рядків. Пошук і Копіювати все охоплюють увесь файл.</string>
     <string name="code_table_large_notice">Велика таблиця: показано перші %1$d рядків. Сирий текст показує сам файл.</string>
     <string name="code_no_browser">Браузер для відкриття цього файла не знайдено.</string>

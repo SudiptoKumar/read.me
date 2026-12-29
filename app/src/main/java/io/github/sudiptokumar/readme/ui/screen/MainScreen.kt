@@ -86,6 +86,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sudiptokumar.readme.R
 import io.github.sudiptokumar.readme.domain.markdown.PlainReason
 import io.github.sudiptokumar.readme.domain.markdown.ReaderModel
+import io.github.sudiptokumar.readme.domain.model.CodeFiles
 import io.github.sudiptokumar.readme.domain.model.EditorSupport
 import io.github.sudiptokumar.readme.domain.model.RenderMode
 import io.github.sudiptokumar.readme.domain.model.ThemeMode
@@ -108,6 +109,7 @@ import io.github.sudiptokumar.readme.ui.components.ImageFolderBannerView
 import io.github.sudiptokumar.readme.ui.components.LicensesScreen
 import io.github.sudiptokumar.readme.ui.components.MarkdownEditor
 import io.github.sudiptokumar.readme.ui.components.MarkdownPreview
+import io.github.sudiptokumar.readme.ui.components.openHtmlInBrowser
 import io.github.sudiptokumar.readme.ui.components.PORTFOLIO_URL
 import io.github.sudiptokumar.readme.ui.components.ReadMeToolbar
 import io.github.sudiptokumar.readme.ui.components.SearchBar
@@ -194,6 +196,15 @@ fun MainScreen(
     val previewFontScale = viewModel.previewFontScale.collectAsStateWithLifecycle()
     // How the reader renders the current document + whether the .txt toggle is offered.
     val renderMode = viewModel.renderMode.collectAsStateWithLifecycle()
+    // HTML preview (Karn, 2026-12-29): no tab bar; Preview/Open in browser are
+    // 3-dot menu items, preview replaces the code view until Back.
+    var htmlPreview by remember(currentDocument.value?.id) { mutableStateOf(false) }
+    val htmlDoc = currentDocument.value?.takeIf {
+        renderMode.value == RenderMode.CODE && CodeFiles.isHtml(it.displayName)
+    }
+    val htmlContext = LocalContext.current
+    val htmlNoBrowser = stringResource(R.string.code_no_browser)
+    BackHandler(enabled = htmlPreview && htmlDoc != null) { htmlPreview = false }
     val plainToggleAvailable = viewModel.plainToggleAvailable.collectAsStateWithLifecycle()
     val editorFontScale = viewModel.editorFontScale.collectAsStateWithLifecycle()
     val fontSetId = viewModel.fontSetId.collectAsStateWithLifecycle()
@@ -934,6 +945,14 @@ fun MainScreen(
                 onRedo = if (mode.value == ViewMode.EDITOR) ({ soraCodeEditor.redo() }) else null,
                 undoRedo = undoRedo.value,
                 onMenuOpenChanged = { readingBars.onMenuOpenChanged(it) },
+                onHtmlPreview = htmlDoc?.let { { htmlPreview = true } },
+                onHtmlBrowser = htmlDoc?.let { doc ->
+                    {
+                        if (!openHtmlInBrowser(htmlContext, doc.uri, doc.content, doc.displayName)) {
+                            Toast.makeText(htmlContext, htmlNoBrowser, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                },
             )
         }
 
@@ -1247,6 +1266,7 @@ fun MainScreen(
                                             wrapDefault = wrapCodeLines.value,
                                             searchMatches = searchMatches.value,
                                             currentMatchIndex = currentMatchIndex.value,
+                                            showHtmlPreview = htmlPreview,
                                             modifier = Modifier.fillMaxSize().imePadding(),
                                         )
                                     } else if (renderMode.value == RenderMode.CSV) {

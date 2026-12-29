@@ -341,7 +341,7 @@
     <string name="code_table">Tabella</string>
     <string name="code_raw">Grezzo</string>
     <string name="code_preview">Anteprima</string>
-    <string name="code_browser">Nel browser</string>
+    <string name="code_browser">Apri nel browser</string>
     <string name="code_large_notice">File grande: vengono mostrate le prime %1$d righe. Cerca e Copia tutto coprono tutto il file.</string>
     <string name="code_table_large_notice">Tabella grande: vengono mostrate le prime %1$d righe. Grezzo mostra il file stesso.</string>
     <string name="code_no_browser">Nessun browser trovato per aprire questo file.</string>

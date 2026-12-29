@@ -323,7 +323,7 @@
     <string name="code_table">表格</string>
     <string name="code_raw">原文</string>
     <string name="code_preview">预览</string>
-    <string name="code_browser">浏览器</string>
+    <string name="code_browser">在浏览器中打开</string>
     <string name="code_large_notice">文件较大：仅显示前 %1$d 行。搜索和复制全部仍涵盖整个文件。</string>
     <string name="code_table_large_notice">表格较大：仅显示前 %1$d 行。原文显示文件本身。</string>
     <string name="code_no_browser">未找到可打开此文件的浏览器。</string>

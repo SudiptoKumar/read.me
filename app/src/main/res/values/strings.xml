@@ -636,7 +636,7 @@
     <string name="code_table">Table</string>
     <string name="code_raw">Raw</string>
     <string name="code_preview">Preview</string>
-    <string name="code_browser">Browser</string>
+    <string name="code_browser">Open in browser</string>
     <string name="code_javascript" translatable="false">JS</string>
     <string name="code_large_notice">Large file: showing the first %1$d lines. Search and Copy all still cover the whole file.</string>
     <string name="code_table_large_notice">Large table: showing the first %1$d rows. Raw shows the file itself.</string>
