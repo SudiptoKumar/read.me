@@ -1,0 +1,3 @@
+CSV and TSV files now open in read.me straight from your file manager, whatever label it puts on them, and from the share sheet too. They open as a table, with a Raw view for the source.
+
+The editor now colours code syntax as you type. HTML files get a cleaner top bar with handy shortcuts, and find and replace helps you change text across a file without hunting for every match by hand.

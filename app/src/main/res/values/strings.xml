@@ -327,6 +327,10 @@
     <string name="search_next_match_description">Next match</string>
     <!-- Content description of the × that closes the search bar (verb phrase, imperative). -->
     <string name="search_close_description">Close search</string>
+    <string name="search_replace_placeholder">Replace with</string>
+    <string name="search_replace">Replace</string>
+    <string name="search_replace_all">All</string>
+    <string name="search_case_sensitive">Match case</string>
 
     <!-- Contents drawer. -->
     <!-- Drawer title (noun): the list of the document's headings. -->
@@ -633,7 +637,7 @@
     <string name="code_raw">Raw</string>
     <string name="code_preview">Preview</string>
     <string name="code_browser">Browser</string>
-    <string name="code_javascript">JavaScript on or off</string>
+    <string name="code_javascript">JS</string>
     <string name="code_large_notice">Large file: showing the first %1$d lines. Search and Copy all still cover the whole file.</string>
     <string name="code_table_large_notice">Large table: showing the first %1$d rows. Raw shows the file itself.</string>
     <string name="code_no_browser">No browser found to open this file.</string>

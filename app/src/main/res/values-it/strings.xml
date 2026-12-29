@@ -154,6 +154,10 @@
     <string name="search_previous_match_description">Risultato precedente</string>
     <string name="search_next_match_description">Risultato successivo</string>
     <string name="search_close_description">Chiudi ricerca</string>
+    <string name="search_replace_placeholder">Sostituisci con</string>
+    <string name="search_replace">Sostituisci</string>
+    <string name="search_replace_all">Tutto</string>
+    <string name="search_case_sensitive">Maiuscole/minuscole</string>
     <string name="contents_title">Sommario</string>
     <string name="headings_collapse_all">Comprimi tutto</string>
     <string name="headings_expand_all">Espandi tutto</string>
@@ -339,7 +343,7 @@
     <string name="code_raw">Grezzo</string>
     <string name="code_preview">Anteprima</string>
     <string name="code_browser">Nel browser</string>
-    <string name="code_javascript">JavaScript attivo o no</string>
+    <string name="code_javascript">JS</string>
     <string name="code_large_notice">File grande: vengono mostrate le prime %1$d righe. Cerca e Copia tutto coprono tutto il file.</string>
     <string name="code_table_large_notice">Tabella grande: vengono mostrate le prime %1$d righe. Grezzo mostra il file stesso.</string>
     <string name="code_no_browser">Nessun browser trovato per aprire questo file.</string>

@@ -154,6 +154,10 @@
     <string name="search_previous_match_description">Résultat précédent</string>
     <string name="search_next_match_description">Résultat suivant</string>
     <string name="search_close_description">Fermer la recherche</string>
+    <string name="search_replace_placeholder">Remplacer par</string>
+    <string name="search_replace">Remplacer</string>
+    <string name="search_replace_all">Tout</string>
+    <string name="search_case_sensitive">Respecter la casse</string>
     <string name="contents_title">Sommaire</string>
     <string name="headings_collapse_all">Tout réduire</string>
     <string name="headings_expand_all">Tout développer</string>
@@ -339,7 +343,7 @@
     <string name="code_raw">Brut</string>
     <string name="code_preview">Aperçu</string>
     <string name="code_browser">Navigateur</string>
-    <string name="code_javascript">JavaScript activé ou non</string>
+    <string name="code_javascript">JS</string>
     <string name="code_large_notice">Fichier volumineux : les %1$d premières lignes sont affichées. La recherche et Tout copier couvrent tout le fichier.</string>
     <string name="code_table_large_notice">Grand tableau : les %1$d premières lignes sont affichées. Brut montre le fichier lui-même.</string>
     <string name="code_no_browser">Aucun navigateur trouvé pour ouvrir ce fichier.</string>

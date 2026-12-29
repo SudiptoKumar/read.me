@@ -150,6 +150,10 @@
     <string name="search_previous_match_description">上一个匹配项</string>
     <string name="search_next_match_description">下一个匹配项</string>
     <string name="search_close_description">关闭搜索</string>
+    <string name="search_replace_placeholder">替换为</string>
+    <string name="search_replace">替换</string>
+    <string name="search_replace_all">全部</string>
+    <string name="search_case_sensitive">区分大小写</string>
     <string name="contents_title">目录</string>
     <string name="headings_collapse_all">全部折叠</string>
     <string name="headings_expand_all">全部展开</string>
@@ -321,7 +325,7 @@
     <string name="code_raw">原文</string>
     <string name="code_preview">预览</string>
     <string name="code_browser">浏览器</string>
-    <string name="code_javascript">JavaScript 开关</string>
+    <string name="code_javascript">JS</string>
     <string name="code_large_notice">文件较大：仅显示前 %1$d 行。搜索和复制全部仍涵盖整个文件。</string>
     <string name="code_table_large_notice">表格较大：仅显示前 %1$d 行。原文显示文件本身。</string>
     <string name="code_no_browser">未找到可打开此文件的浏览器。</string>

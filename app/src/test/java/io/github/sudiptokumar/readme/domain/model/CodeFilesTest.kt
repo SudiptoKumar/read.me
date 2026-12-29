@@ -74,6 +74,46 @@ class CodeFilesTest {
         assertTrue(CodeFiles.isHtml("index.Html"))
     }
 
+    // v1.0.7: live editor colouring picks its TextMate grammar by file name.
+    @Test
+    fun editorScopesByFileName() {
+        assertEquals("text.html.basic", CodeFiles.editorScopeOf("GiftHub.html"))
+        assertEquals("text.html.basic", CodeFiles.editorScopeOf("page.HTM"))
+        assertEquals("text.xml", CodeFiles.editorScopeOf("icon.svg"))
+        assertEquals("source.css", CodeFiles.editorScopeOf("style.css"))
+        assertEquals("source.css.scss", CodeFiles.editorScopeOf("style.scss"))
+        assertEquals("source.js", CodeFiles.editorScopeOf("app.js"))
+        assertEquals("source.js.jsx", CodeFiles.editorScopeOf("App.jsx"))
+        assertEquals("source.ts", CodeFiles.editorScopeOf("app.tsx"))
+        assertEquals("source.python", CodeFiles.editorScopeOf("main.py"))
+        assertEquals("source.java", CodeFiles.editorScopeOf("Main.java"))
+        assertEquals("source.kotlin", CodeFiles.editorScopeOf("Main.kt"))
+        assertEquals("source.json", CodeFiles.editorScopeOf("data.json"))
+        assertEquals("source.json.comments", CodeFiles.editorScopeOf("tsconfig.jsonc"))
+        assertEquals("source.yaml", CodeFiles.editorScopeOf("ci.yml"))
+        assertEquals("source.sql", CodeFiles.editorScopeOf("q.sql"))
+        assertEquals("source.go", CodeFiles.editorScopeOf("main.go"))
+        assertEquals("source.c", CodeFiles.editorScopeOf("main.h"))
+        assertEquals("source.cpp", CodeFiles.editorScopeOf("main.hpp"))
+        assertEquals("source.cs", CodeFiles.editorScopeOf("Program.cs"))
+        assertEquals("source.php", CodeFiles.editorScopeOf("index.php"))
+        assertEquals("source.rust", CodeFiles.editorScopeOf("main.rs"))
+        assertEquals("source.shell", CodeFiles.editorScopeOf("run.sh"))
+        assertEquals("source.shell", CodeFiles.editorScopeOf(".bashrc"))
+        assertEquals("source.dockerfile", CodeFiles.editorScopeOf("Dockerfile.dev"))
+        assertEquals("source.ini", CodeFiles.editorScopeOf(".env.local"))
+        assertEquals("text.html.markdown", CodeFiles.editorScopeOf("README.md"))
+        assertEquals("text.html.markdown", CodeFiles.editorScopeOf("notes.markdown"))
+        // Plain in the editor: text, unknown, and code with no bundled editor grammar.
+        assertNull(CodeFiles.editorScopeOf("notes.txt"))
+        assertNull(CodeFiles.editorScopeOf("notes.text"))
+        assertNull(CodeFiles.editorScopeOf("file.xyz123"))
+        assertNull(CodeFiles.editorScopeOf("noextension"))
+        assertNull(CodeFiles.editorScopeOf("app.log"))
+        assertNull(CodeFiles.editorScopeOf("Makefile"))
+        assertNull(CodeFiles.editorScopeOf(".gitignore"))
+    }
+
     @Test
     fun directOpenSetCoversNamedExtensions() {
         listOf("html", "py", "ts", "csv", "txt", "md", "json", "sh").forEach {

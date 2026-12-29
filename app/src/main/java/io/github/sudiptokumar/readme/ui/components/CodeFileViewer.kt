@@ -15,8 +15,10 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -104,41 +106,43 @@ fun CodeFileViewer(
 
     Column(modifier = modifier.fillMaxSize().background(mdColors().codeBlockBg)) {
         if (isHtml) {
+            // v1.0.7 (Karn phone test): compact symmetrical bar. Tabs left with tight
+            // padding, JS label + toggle pinned right and fully inside the screen;
+            // the old long "JavaScript on or off" label wrapped and pushed the
+            // toggle off the right edge at phone width.
             Row(
                 modifier = Modifier.fillMaxWidth().background(mdColors().secondarySurface)
-                    .padding(horizontal = 8.dp),
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = { showPreview = false }) {
-                    Text(
-                        text = CodeFiles.labelOf(displayName),
-                        color = if (showPreview) mdColors().secondaryText else mdColors().accent,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-                TextButton(onClick = { showPreview = true }) {
-                    Text(
-                        text = stringResource(R.string.code_preview),
-                        color = if (showPreview) mdColors().accent else mdColors().secondaryText,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-                TextButton(
+                HtmlTab(
+                    text = CodeFiles.labelOf(displayName),
+                    selected = !showPreview,
+                    onClick = { showPreview = false },
+                )
+                HtmlTab(
+                    text = stringResource(R.string.code_preview),
+                    selected = showPreview,
+                    onClick = { showPreview = true },
+                )
+                HtmlTab(
+                    text = stringResource(R.string.code_browser),
+                    selected = false,
                     onClick = {
                         if (!openHtmlInBrowser(context, documentUri, content, displayName)) {
                             Toast.makeText(context, noBrowser, Toast.LENGTH_LONG).show()
                         }
                     },
-                ) {
-                    Text(text = stringResource(R.string.code_browser), color = mdColors().primaryText)
-                }
+                )
+                Box(modifier = Modifier.weight(1f))
                 if (showPreview) {
                     Text(
                         text = stringResource(R.string.code_javascript),
-                        color = mdColors().secondaryText,
-                        fontSize = 12.sp,
-                        modifier = Modifier.weight(1f),
-                        textAlign = TextAlign.End,
+                        color = if (javaScript) mdColors().accent else mdColors().secondaryText,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        modifier = Modifier.padding(end = 6.dp),
                     )
                     Switch(checked = javaScript, onCheckedChange = { javaScript = it })
                 }
@@ -148,9 +152,11 @@ fun CodeFileViewer(
             Text(
                 text = stringResource(R.string.code_html_note),
                 color = mdColors().secondaryText,
-                fontSize = 12.sp,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth().background(mdColors().secondarySurface)
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                    .padding(horizontal = 12.dp, vertical = 2.dp),
             )
             HtmlPreview(
                 content = content,
@@ -170,6 +176,23 @@ fun CodeFileViewer(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             )
         }
+    }
+}
+
+/** One compact tab in the HTML bar: accent + bold when selected, tight padding. */
+@Composable
+private fun HtmlTab(text: String, selected: Boolean, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+    ) {
+        Text(
+            text = text,
+            color = if (selected) mdColors().accent else mdColors().secondaryText,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            maxLines = 1,
+        )
     }
 }
 
@@ -440,19 +463,40 @@ private fun CsvTableView(rows: List<List<String>>, fontScale: Float, modifier: M
     val widths = remember(rows, fontSize) {
         (0 until columnCount).map { col ->
             val longest = rows.maxOfOrNull { it.getOrNull(col)?.length ?: 0 } ?: 0
-            (longest.coerceIn(6, 28) * fontSize * 0.62f + 20f).dp
+            (longest.coerceIn(6, 28) * fontSize * 0.62f + 24f).dp
         }
     }
-    val tableWidth = widths.fold(56.dp) { acc, w -> acc + w }
-    Box(modifier = modifier.horizontalScroll(rememberScrollState())) {
-        Column(modifier = Modifier.width(tableWidth).fillMaxSize()) {
+    // A column reads as numbers when most body cells parse as numbers; those
+    // cells right-align so digits line up (Reader-style table, v1.0.7).
+    val numericColumns = remember(rows, columnCount) {
+        (0 until columnCount).map { col ->
+            val body = rows.drop(1).mapNotNull { it.getOrNull(col)?.trim() }.filter { it.isNotEmpty() }
+            body.isNotEmpty() && body.count { it.replace(",", "").toDoubleOrNull() != null } * 2 >= body.size
+        }
+    }
+    val tableWidth = widths.fold(48.dp) { acc, w -> acc + w }
+    Box(
+        modifier = modifier
+            .background(colors.primaryBackground)
+            .horizontalScroll(rememberScrollState())
+            .padding(12.dp),
+    ) {
+        Column(
+            modifier = Modifier.width(tableWidth).fillMaxSize()
+                .background(colors.primaryBackground)
+                .border(1.dp, colors.border),
+        ) {
             // Header row stays put while the body scrolls under it.
             rows.firstOrNull()?.let { header ->
-                CsvRow(header, widths, fontSize, header = true, rowNumber = null)
+                CsvRow(header, widths, fontSize, header = true, rowNumber = null, numericColumns, zebra = false)
             }
             LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 itemsIndexed(rows.drop(1)) { index, row ->
-                    CsvRow(row, widths, fontSize, header = false, rowNumber = index + 2)
+                    CsvRow(
+                        row, widths, fontSize,
+                        header = false, rowNumber = index + 2,
+                        numericColumns = numericColumns, zebra = index % 2 == 1,
+                    )
                 }
             }
         }
@@ -466,31 +510,46 @@ private fun CsvRow(
     fontSize: Float,
     header: Boolean,
     rowNumber: Int?,
+    numericColumns: List<Boolean> = emptyList(),
+    zebra: Boolean = false,
 ) {
     val colors = mdColors()
+    // Reader feeling in read.me brand: coral-tinted header, light grid lines,
+    // subtle zebra rows, comfortable cell padding.
+    val rowBackground = when {
+        header -> colors.accent.copy(alpha = 0.18f)
+        zebra -> colors.secondarySurface.copy(alpha = 0.55f)
+        else -> colors.primaryBackground
+    }
     Row(
-        modifier = Modifier.fillMaxWidth()
-            .background(if (header) colors.secondarySurface else colors.primaryBackground)
-            .padding(vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth().background(rowBackground)
+            .border(width = 0.5.dp, color = colors.border.copy(alpha = 0.7f)),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = rowNumber?.toString().orEmpty(),
             color = colors.lineNumbers,
             fontFamily = FontFamily.Monospace,
-            fontSize = fontSize.sp,
+            fontSize = (fontSize - 1f).coerceAtLeast(9f).sp,
             textAlign = TextAlign.End,
-            modifier = Modifier.width(56.dp).padding(end = 10.dp),
+            modifier = Modifier.width(48.dp)
+                .border(width = 0.5.dp, color = colors.border.copy(alpha = 0.7f))
+                .padding(horizontal = 8.dp, vertical = 9.dp),
         )
         widths.forEachIndexed { col, width ->
+            val numeric = !header && numericColumns.getOrElse(col) { false }
             Text(
                 text = cells.getOrNull(col).orEmpty(),
                 color = if (header) colors.primaryText else colors.editorText,
                 fontWeight = if (header) FontWeight.Bold else FontWeight.Normal,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = if (header) FontFamily.Default else FontFamily.Monospace,
                 fontSize = fontSize.sp,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.width(width).padding(horizontal = 8.dp),
+                textAlign = if (numeric) TextAlign.End else TextAlign.Start,
+                modifier = Modifier.width(width)
+                    .border(width = 0.5.dp, color = colors.border.copy(alpha = 0.7f))
+                    .padding(horizontal = 10.dp, vertical = 9.dp),
             )
         }
     }

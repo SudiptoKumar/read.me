@@ -1,0 +1,213 @@
+{
+  "name": "HTML",
+  "scopeName": "text.html.basic",
+  "patterns": [
+    {
+      "name": "comment.block.html",
+      "begin": "<!--",
+      "end": "-->"
+    },
+    {
+      "name": "meta.tag.style.html",
+      "begin": "(<)(style)(?=[\\s>])",
+      "end": "(</)(style)(\\s*>)",
+      "patterns": [
+        {
+          "name": "meta.tag.html",
+          "begin": ">",
+          "end": "(?=</style)",
+          "patterns": [
+            {
+              "include": "source.css"
+            }
+          ]
+        },
+        {
+          "name": "entity.other.attribute-name",
+          "match": "[A-Za-z_:][\\w:.-]*(?=\\s*=)"
+        },
+        {
+          "name": "string.quoted.double",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.unquoted",
+          "match": "(?<==)[^\\s>\\\"']+"
+        },
+        {
+          "name": "entity.other.attribute-name",
+          "match": "[A-Za-z_:][\\w:.-]*"
+        }
+      ],
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.html"
+        },
+        "2": {
+          "name": "entity.name.tag.html"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.html"
+        },
+        "2": {
+          "name": "entity.name.tag.html"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.html"
+        }
+      }
+    },
+    {
+      "name": "meta.tag.script.html",
+      "begin": "(<)(script)(?=[\\s>])",
+      "end": "(</)(script)(\\s*>)",
+      "patterns": [
+        {
+          "name": "meta.tag.html",
+          "begin": ">",
+          "end": "(?=</script)",
+          "patterns": [
+            {
+              "include": "source.js"
+            }
+          ]
+        },
+        {
+          "name": "entity.other.attribute-name",
+          "match": "[A-Za-z_:][\\w:.-]*(?=\\s*=)"
+        },
+        {
+          "name": "string.quoted.double",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.unquoted",
+          "match": "(?<==)[^\\s>\\\"']+"
+        },
+        {
+          "name": "entity.other.attribute-name",
+          "match": "[A-Za-z_:][\\w:.-]*"
+        }
+      ],
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.html"
+        },
+        "2": {
+          "name": "entity.name.tag.html"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.html"
+        },
+        "2": {
+          "name": "entity.name.tag.html"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.html"
+        }
+      }
+    },
+    {
+      "name": "keyword.control.doctype.html",
+      "match": "<![Dd][Oo][Cc][Tt][Yy][Pp][Ee][^>]*>"
+    },
+    {
+      "name": "meta.tag.html",
+      "begin": "(</?)([A-Za-z][\\w:.-]*)",
+      "end": "(/?>)",
+      "patterns": [
+        {
+          "name": "entity.other.attribute-name",
+          "match": "[A-Za-z_:][\\w:.-]*(?=\\s*=)"
+        },
+        {
+          "name": "string.quoted.double",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.unquoted",
+          "match": "(?<==)[^\\s>\\\"']+"
+        },
+        {
+          "name": "entity.other.attribute-name",
+          "match": "[A-Za-z_:][\\w:.-]*"
+        }
+      ],
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.html"
+        },
+        "2": {
+          "name": "entity.name.tag.html"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.html"
+        }
+      }
+    },
+    {
+      "name": "constant.character.entity.html",
+      "match": "&(?:#\\d+|#x[0-9a-fA-F]+|[A-Za-z]+);"
+    }
+  ]
+}

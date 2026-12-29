@@ -14,6 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.File
 
 /**
  * **M-242.** The share sheet lists the app only when the type the sender puts on an `ACTION_SEND`
@@ -140,6 +141,7 @@ class MainActivityShareFilterTest {
             "content://pl.example.files/a/Dockerfile.dev",
             "content://pl.example.files/a/.envrc",
             "content://pl.example.files/a/b.c.HTML",
+            "content://pl.example.files/a/my.data.csv",
             "file:///storage/emulated/0/Download/Makefile",
         )
         val misses = uris.filterNot { opens(Intent.ACTION_VIEW, Uri.parse(it), null) }
@@ -158,6 +160,8 @@ class MainActivityShareFilterTest {
     fun codeTypesResolveForViewAndShare() {
         val types = listOf(
             "text/html", "text/css", "text/javascript", "application/json", "text/csv",
+            "text/x-csv", "application/csv", "text/comma-separated-values",
+            "text/x-comma-separated-values", "application/vnd.ms-excel",
             "text/tab-separated-values", "text/x-python", "text/x-java-source",
         )
         val misses = types.filterNot { type ->
@@ -165,5 +169,85 @@ class MainActivityShareFilterTest {
                 shareResolvesToMainActivity(type)
         }
         assertEquals(emptyList<String>(), misses)
+    }
+
+    /**
+     * CSV/TSV must open from a file manager (Karn, 1.0.7). A .csv carries many sender
+     * labels in the wild, and a typed intent can never match the typeless extension
+     * filter by path, so every common label is listed and a CSV/TSV-only any-type
+     * path filter catches the rest.
+     */
+    @Test
+    fun csvAndTsvResolveFromAFileManagerWhateverTheLabel() {
+        // Every common CSV/TSV label, view and edit, content and file schemes.
+        val types = listOf(
+            "text/csv", "text/x-csv", "application/csv", "text/comma-separated-values",
+            "text/x-comma-separated-values", "application/vnd.ms-excel",
+            "text/tab-separated-values",
+        )
+        val typeMisses = buildList {
+            for (action in listOf(Intent.ACTION_VIEW, Intent.ACTION_EDIT)) {
+                for (uri in listOf(
+                    Uri.parse("content://pl.example.files/a/data.csv"),
+                    Uri.parse("file:///storage/emulated/0/Download/data.csv"),
+                )) {
+                    for (type in types) {
+                        if (!opens(action, uri, type)) add("$action $uri $type")
+                    }
+                }
+            }
+        }
+        assertEquals(emptyList<String>(), typeMisses)
+        for (type in types) {
+            assertTrue("$type share must resolve", shareResolvesToMainActivity(type))
+        }
+
+        // Generic or unknown label: the .csv/.tsv path alone must carry it.
+        for (type in listOf("application/octet-stream", "application/x-unknown-label")) {
+            for (name in listOf("data.csv", "data.tsv", "DATA.CSV", "my.data.tsv")) {
+                assertTrue(
+                    "$type $name must resolve",
+                    opens(Intent.ACTION_VIEW, Uri.parse("content://pl.example.files/a/$name"), type),
+                )
+                assertTrue(
+                    "$type $name edit must resolve",
+                    opens(Intent.ACTION_EDIT, Uri.parse("content://pl.example.files/a/$name"), type),
+                )
+            }
+        }
+
+        // No label at all: extension only, every case and dot count the patterns cover.
+        val names = listOf(
+            "data.csv", "data.tsv", "DATA.CSV", "DATA.TSV",
+            "my.data.csv", "my.data.tsv", "data.Csv", "data.Tsv",
+        )
+        val nameMisses = names.filterNot { name ->
+            opens(Intent.ACTION_VIEW, Uri.parse("content://pl.example.files/a/$name"), null) &&
+                opens(Intent.ACTION_EDIT, Uri.parse("content://pl.example.files/a/$name"), null)
+        }
+        assertEquals(emptyList<String>(), nameMisses)
+
+        // Controls: the any-type path filter must not widen into other files.
+        assertFalse(
+            opens(
+                Intent.ACTION_VIEW,
+                Uri.parse("content://pl.example.files/a/photo.png"),
+                "application/x-unknown-label",
+            ),
+        )
+        assertFalse(
+            opens(
+                Intent.ACTION_VIEW,
+                Uri.parse("content://pl.example.files/a/data"),
+                "application/x-unknown-label",
+            ),
+        )
+        assertFalse("image/png share must not resolve", shareResolvesToMainActivity("image/png"))
+
+        // The shipped manifest itself carries the CSV/TSV claims.
+        val manifest = File("src/main/AndroidManifest.xml").readText()
+        for (claim in types + listOf("pathSuffix=\".csv\"", "pathSuffix=\".tsv\"")) {
+            assertTrue("manifest must contain \"$claim\"", manifest.contains(claim))
+        }
     }
 }

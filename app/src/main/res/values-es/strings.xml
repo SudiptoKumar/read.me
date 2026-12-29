@@ -154,6 +154,10 @@
     <string name="search_previous_match_description">Resultado anterior</string>
     <string name="search_next_match_description">Resultado siguiente</string>
     <string name="search_close_description">Cerrar búsqueda</string>
+    <string name="search_replace_placeholder">Reemplazar con</string>
+    <string name="search_replace">Reemplazar</string>
+    <string name="search_replace_all">Todo</string>
+    <string name="search_case_sensitive">Distinguir mayúsculas</string>
     <string name="contents_title">Índice</string>
     <string name="headings_collapse_all">Contraer todo</string>
     <string name="headings_expand_all">Expandir todo</string>
@@ -339,7 +343,7 @@
     <string name="code_raw">Sin formato</string>
     <string name="code_preview">Vista previa</string>
     <string name="code_browser">Navegador</string>
-    <string name="code_javascript">JavaScript activado o no</string>
+    <string name="code_javascript">JS</string>
     <string name="code_large_notice">Archivo grande: se muestran las primeras %1$d líneas. Buscar y Copiar todo abarcan todo el archivo.</string>
     <string name="code_table_large_notice">Tabla grande: se muestran las primeras %1$d filas. Sin formato muestra el archivo en sí.</string>
     <string name="code_no_browser">No se encontró un navegador para abrir este archivo.</string>

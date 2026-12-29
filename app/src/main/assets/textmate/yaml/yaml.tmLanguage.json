@@ -1,0 +1,60 @@
+{
+  "name": "YAML",
+  "scopeName": "source.yaml",
+  "patterns": [
+    {
+      "name": "comment.line.yaml",
+      "match": "#.*$"
+    },
+    {
+      "name": "keyword.control.document.yaml",
+      "match": "^(?:---|\\.\\.\\.)\\s*$"
+    },
+    {
+      "name": "support.type.property-name.yaml",
+      "match": "^\\s*-?\\s*[A-Za-z0-9_.-]+(?=\\s*:(\\s|$))"
+    },
+    {
+      "name": "string.quoted.double",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.single",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "constant.language.yaml",
+      "match": "\\b(?:true|false|null|yes|no|on|off|True|False|Null|TRUE|FALSE|NULL|~)\\b"
+    },
+    {
+      "name": "constant.numeric",
+      "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)\\b"
+    },
+    {
+      "name": "entity.name.tag.yaml",
+      "match": "![\\w-]+"
+    },
+    {
+      "name": "variable.other.anchor.yaml",
+      "match": "[&*][\\w-]+"
+    },
+    {
+      "name": "punctuation.definition.list.yaml",
+      "match": "^\\s*-(?=\\s)"
+    }
+  ]
+}

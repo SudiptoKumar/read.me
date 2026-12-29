@@ -1,0 +1,87 @@
+{
+  "name": "C#",
+  "scopeName": "source.cs",
+  "patterns": [
+    {
+      "name": "comment.block",
+      "begin": "/\\*",
+      "end": "\\*/"
+    },
+    {
+      "name": "comment.line",
+      "match": "//.*$"
+    },
+    {
+      "name": "support.type.cs",
+      "match": "\\b(?:string|int|long|short|byte|bool|char|float|double|decimal|object|dynamic|uint|ulong|ushort|sbyte)\\b"
+    },
+    {
+      "name": "string.quoted.verbatim.cs",
+      "begin": "@\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.cs",
+          "match": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.interpolated.cs",
+      "begin": "\\$\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.cs",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.double",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.single",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "keyword.control",
+      "match": "\\b(?:if|else|for|foreach|while|do|switch|case|default|break|continue|return|class|interface|struct|enum|record|namespace|using|public|private|protected|internal|static|readonly|const|virtual|override|abstract|sealed|async|await|new|try|catch|finally|throw|in|is|as|out|ref|var|void|get|set|event|delegate|operator|params|lock|yield|where|base)\\b"
+    },
+    {
+      "name": "constant.language",
+      "match": "\\b(?:true|false|null|this)\\b"
+    },
+    {
+      "name": "constant.numeric",
+      "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)\\b"
+    },
+    {
+      "name": "entity.name.function",
+      "match": "\\b[A-Za-z_$][\\w$]*(?=\\s*\\()"
+    },
+    {
+      "name": "support.class",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "variable.other.property",
+      "match": "(?<=\\.)[A-Za-z_$][\\w$]*"
+    }
+  ]
+}

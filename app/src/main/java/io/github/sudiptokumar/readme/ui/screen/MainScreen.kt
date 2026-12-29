@@ -96,6 +96,7 @@ import io.github.sudiptokumar.readme.rendering.MarkwonRenderer
 import io.github.sudiptokumar.readme.rendering.mermaid.MermaidDiagramRenderer
 import io.github.sudiptokumar.readme.repository.StrandedSlot
 import io.github.sudiptokumar.readme.ui.components.AccessibleCodeEditor
+import io.github.sudiptokumar.readme.ui.components.applyFindReplace
 import io.github.sudiptokumar.readme.ui.components.AppLanguage
 import io.github.sudiptokumar.readme.ui.components.COFFEE_URL
 import io.github.sudiptokumar.readme.ui.components.CodeFileViewer
@@ -245,6 +246,9 @@ fun MainScreen(
     // M-301: bumped on every toolbar Search press, so pressing Search with the bar already open
     // puts focus back in the field (setSearchVisible(true) alone is then a no-op).
     var searchFocusRequest by remember { mutableIntStateOf(0) }
+    // Find & replace (v1.0.7): replacement text + case toggle, editor mode only.
+    var replaceText by remember { mutableStateOf("") }
+    var replaceCaseSensitive by remember { mutableStateOf(false) }
 
     // Warm-intent file waiting on the unsaved-changes prompt
     val pendingOpenUri = viewModel.pendingOpenUri.collectAsStateWithLifecycle()
@@ -1055,6 +1059,23 @@ fun MainScreen(
                             onNext = { viewModel.nextMatch() },
                             onClose = { viewModel.setSearchVisible(false) },
                             focusRequestKey = searchFocusRequest,
+                            replaceEnabled = mode.value == ViewMode.EDITOR,
+                            replacement = replaceText,
+                            onReplacementChange = { replaceText = it },
+                            caseSensitive = replaceCaseSensitive,
+                            onCaseSensitiveChange = { replaceCaseSensitive = it },
+                            onReplace = {
+                                soraCodeEditor.applyFindReplace(
+                                    searchQuery.value, replaceText, replaceCaseSensitive, all = false,
+                                )
+                                viewModel.updateSearchQuery(searchQuery.value)
+                            },
+                            onReplaceAll = {
+                                soraCodeEditor.applyFindReplace(
+                                    searchQuery.value, replaceText, replaceCaseSensitive, all = true,
+                                )
+                                viewModel.updateSearchQuery(searchQuery.value)
+                            },
                         )
                     }
                 }
@@ -1336,9 +1357,11 @@ fun MainScreen(
                                             fontScale = editorFontScale.value,
                                             fontSet = fontSet,
                                             themeMode = shownTheme,
+                                            // Code files colour live in Edit mode by name
+                                            // (v1.0.7); only .txt and CSV stay plain.
                                             plainText = plainToggleAvailable.value ||
-                                                renderMode.value == RenderMode.CODE ||
                                                 renderMode.value == RenderMode.CSV,
+                                            displayName = editorFileName,
                                             scrollPosition = editorScroll.value,
                                             onScrollChanged = { position ->
                                                 viewModel.updateEditorScroll(position)

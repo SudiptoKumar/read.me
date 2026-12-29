@@ -58,6 +58,14 @@ fun SearchBar(
     onNext: () -> Unit = {},
     onClose: () -> Unit = {},
     focusRequestKey: Int = 0,
+    // Find & replace (v1.0.7): second row, editor mode only. Reader keeps find only.
+    replaceEnabled: Boolean = false,
+    replacement: String = "",
+    onReplacementChange: (String) -> Unit = {},
+    caseSensitive: Boolean = false,
+    onCaseSensitiveChange: (Boolean) -> Unit = {},
+    onReplace: () -> Unit = {},
+    onReplaceAll: () -> Unit = {},
 ) {
     val c = mdColors()
     val fieldFocus = remember { FocusRequester() }
@@ -66,10 +74,10 @@ fun SearchBar(
         fieldFocus.requestFocus()
         keyboard?.show()
     }
+    Column(modifier = modifier.fillMaxWidth().background(c.primaryBackground)) {
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .background(c.primaryBackground)
             .padding(
                 horizontal = ReadMeSpacing.sm,
                 vertical = ReadMeSpacing.xs,
@@ -176,5 +184,82 @@ fun SearchBar(
                 tint = c.primaryText,
             )
         }
+    }
+    if (replaceEnabled) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(
+                horizontal = ReadMeSpacing.sm,
+                vertical = ReadMeSpacing.xs,
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ReadMeSpacing.sm),
+        ) {
+            BasicTextField(
+                value = replacement,
+                onValueChange = onReplacementChange,
+                modifier = Modifier.weight(1f).height(40.dp),
+                textStyle = TextStyle(color = c.primaryText, fontSize = 16.sp),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { onReplace() }),
+                decorationBox = { innerTextField ->
+                    Box(
+                        modifier = Modifier.fillMaxSize()
+                            .background(
+                                c.secondarySurface,
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
+                            )
+                            .padding(horizontal = ReadMeSpacing.sm),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        if (replacement.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.search_replace_placeholder),
+                                color = c.secondaryText,
+                                fontSize = 16.sp,
+                            )
+                        }
+                        innerTextField()
+                    }
+                },
+            )
+            // Aa: match-case toggle, accent when on.
+            androidx.compose.material3.TextButton(
+                onClick = { onCaseSensitiveChange(!caseSensitive) },
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+            ) {
+                Text(
+                    text = "Aa",
+                    color = if (caseSensitive) c.accent else c.secondaryText,
+                    fontSize = 15.sp,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                )
+            }
+            androidx.compose.material3.TextButton(
+                onClick = onReplace,
+                enabled = query.isNotEmpty(),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.search_replace),
+                    color = if (query.isNotEmpty()) c.accent else c.secondaryText,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    maxLines = 1,
+                )
+            }
+            androidx.compose.material3.TextButton(
+                onClick = onReplaceAll,
+                enabled = query.isNotEmpty(),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.search_replace_all),
+                    color = if (query.isNotEmpty()) c.accent else c.secondaryText,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
     }
 }

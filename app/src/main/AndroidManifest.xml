@@ -30,7 +30,10 @@
             </intent-filter>
 
             <!-- Handle Markdown, plain text, code and CSV files opened from a file manager
-                 (ACTION_VIEW / ACTION_EDIT), by the type the sender labels them with. -->
+                 (ACTION_VIEW / ACTION_EDIT), by the type the sender labels them with. A .csv
+                 carries many labels in the wild (text/csv, text/comma-separated-values,
+                 application/vnd.ms-excel and more), so every common one is listed; the
+                 extension filters below catch a sender whose label is not listed. -->
             <!-- tools:ignore AppLinkUrlError - this is a mimeType-only file-association filter, not
                  a web App Link, so it intentionally declares no URL scheme/host. BROWSABLE lets
                  "open downloaded file" / browser contexts match it. Build-time lint suppression
@@ -56,6 +59,9 @@
                 <data android:mimeType="text/csv" />
                 <data android:mimeType="text/x-csv" />
                 <data android:mimeType="application/csv" />
+                <data android:mimeType="text/comma-separated-values" />
+                <data android:mimeType="text/x-comma-separated-values" />
+                <data android:mimeType="application/vnd.ms-excel" />
                 <data android:mimeType="text/tab-separated-values" />
                 <data android:mimeType="text/x-python" />
                 <data android:mimeType="application/x-python" />
@@ -356,9 +362,12 @@
                 <data android:pathPattern=".*\\..*\\..*\\..*\\.CSV" />
                 <data android:pathSuffix=".CSV" />
                 <data android:pathSuffix=".Csv" />
+                <data android:pathSuffix=".cSv" />
+                <data android:pathSuffix=".csV" />
                 <data android:pathPattern=".*\.Csv" />
                 <data android:pathPattern=".*\..*\.Csv" />
                 <data android:pathPattern=".*\..*\..*\.Csv" />
+                <data android:pathPattern=".*\..*\..*\..*\.Csv" />
                 <data android:pathPattern=".*\\.cts" />
                 <data android:pathPattern=".*\\..*\\.cts" />
                 <data android:pathPattern=".*\\..*\\..*\\.cts" />
@@ -1494,9 +1503,12 @@
                 <data android:pathPattern=".*\\..*\\..*\\..*\\.TSV" />
                 <data android:pathSuffix=".TSV" />
                 <data android:pathSuffix=".Tsv" />
+                <data android:pathSuffix=".tSv" />
+                <data android:pathSuffix=".tsV" />
                 <data android:pathPattern=".*\.Tsv" />
                 <data android:pathPattern=".*\..*\.Tsv" />
                 <data android:pathPattern=".*\..*\..*\.Tsv" />
+                <data android:pathPattern=".*\..*\..*\..*\.Tsv" />
                 <data android:pathPattern=".*\\.tsx" />
                 <data android:pathPattern=".*\\..*\\.tsx" />
                 <data android:pathPattern=".*\\..*\\..*\\.tsx" />
@@ -1825,6 +1837,55 @@
                 <data android:pathPattern=".*/.*/.*/.*/.*/.*/.*/.*/.env\\..*" />
             </intent-filter>
 
+            <!-- A .csv/.tsv whose sender label is none of the types listed above (or a
+                 generic application/octet-stream): match by extension under any type.
+                 The extension filter above declares no MIME type, so a typed intent can
+                 never match it by path; this filter fills that gap for CSV/TSV only. -->
+            <intent-filter tools:ignore="AppLinkUrlError">
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.EDIT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+                <data android:pathPattern=".*\\.csv" />
+                <data android:pathPattern=".*\\..*\\.csv" />
+                <data android:pathPattern=".*\\..*\\..*\\.csv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.csv" />
+                <data android:pathSuffix=".csv" />
+                <data android:pathPattern=".*\\.CSV" />
+                <data android:pathPattern=".*\\..*\\.CSV" />
+                <data android:pathPattern=".*\\..*\\..*\\.CSV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.CSV" />
+                <data android:pathSuffix=".CSV" />
+                <data android:pathSuffix=".Csv" />
+                <data android:pathSuffix=".cSv" />
+                <data android:pathSuffix=".csV" />
+                <data android:pathPattern=".*\.Csv" />
+                <data android:pathPattern=".*\..*\.Csv" />
+                <data android:pathPattern=".*\..*\..*\.Csv" />
+                <data android:pathPattern=".*\..*\..*\..*\.Csv" />
+                <data android:pathPattern=".*\\.tsv" />
+                <data android:pathPattern=".*\\..*\\.tsv" />
+                <data android:pathPattern=".*\\..*\\..*\\.tsv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.tsv" />
+                <data android:pathSuffix=".tsv" />
+                <data android:pathPattern=".*\\.TSV" />
+                <data android:pathPattern=".*\\..*\\.TSV" />
+                <data android:pathPattern=".*\\..*\\..*\\.TSV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.TSV" />
+                <data android:pathSuffix=".TSV" />
+                <data android:pathSuffix=".Tsv" />
+                <data android:pathSuffix=".tSv" />
+                <data android:pathSuffix=".tsV" />
+                <data android:pathPattern=".*\.Tsv" />
+                <data android:pathPattern=".*\..*\.Tsv" />
+                <data android:pathPattern=".*\..*\..*\.Tsv" />
+                <data android:pathPattern=".*\..*\..*\..*\.Tsv" />
+            </intent-filter>
+
             <!-- Handle files shared via the share sheet (ACTION_SEND). Some file managers label
                  these files with a generic or non-standard type, so accept those too. -->
             <intent-filter>
@@ -1845,6 +1906,9 @@
                 <data android:mimeType="text/csv" />
                 <data android:mimeType="text/x-csv" />
                 <data android:mimeType="application/csv" />
+                <data android:mimeType="text/comma-separated-values" />
+                <data android:mimeType="text/x-comma-separated-values" />
+                <data android:mimeType="application/vnd.ms-excel" />
                 <data android:mimeType="text/tab-separated-values" />
                 <data android:mimeType="text/x-python" />
                 <data android:mimeType="application/x-python" />

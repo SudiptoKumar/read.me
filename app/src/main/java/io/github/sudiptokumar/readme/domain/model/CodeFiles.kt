@@ -104,6 +104,66 @@ object CodeFiles {
         return LANGUAGES[extensionOf(displayName)]
     }
 
+    /**
+     * TextMate scope for live syntax colouring in the editor (v1.0.7), or null for plain text:
+     * `.txt`, an unknown extension and a recognised code file with no bundled editor grammar all
+     * edit monochrome rather than guessing. Markdown keeps its grammar. Every non-null scope is
+     * registered in `Editor.kt` (`EDITOR_GRAMMARS`); the editor test pins the two together.
+     * CSV/TSV scopes exist here, but MainScreen still forces CSV plain in the editor.
+     */
+    fun editorScopeOf(displayName: String): String? {
+        val name = baseName(displayName).lowercase()
+        when {
+            name.startsWith("dockerfile.") || name.startsWith("containerfile.") ->
+                return "source.dockerfile"
+            name.startsWith(".env.") -> return "source.ini"
+        }
+        return when (name) {
+            "dockerfile", "containerfile" -> "source.dockerfile"
+            ".env", ".editorconfig" -> "source.ini"
+            ".envrc", ".bashrc", ".zshrc", ".profile" -> "source.shell"
+            ".gitignore", ".dockerignore", "makefile", "gnumakefile", "cmakelists.txt" -> null
+            else -> EDITOR_SCOPES[extensionOf(displayName)]
+        }
+    }
+
+    /** Extension (lowercase, no dot) to editor TextMate scope; absent = plain in the editor. */
+    private val EDITOR_SCOPES: Map<String, String> = mapOf(
+        "md" to "text.html.markdown", "markdown" to "text.html.markdown",
+        "mdown" to "text.html.markdown", "mkd" to "text.html.markdown",
+        "mkdn" to "text.html.markdown",
+        "html" to "text.html.basic", "htm" to "text.html.basic", "xhtml" to "text.html.basic",
+        "vue" to "text.html.basic", "svelte" to "text.html.basic",
+        "xml" to "text.xml", "svg" to "text.xml",
+        "css" to "source.css", "scss" to "source.css.scss", "sass" to "source.css.scss",
+        "less" to "source.css.less",
+        "js" to "source.js", "mjs" to "source.js", "cjs" to "source.js",
+        "jsx" to "source.js.jsx",
+        "ts" to "source.ts", "tsx" to "source.ts", "mts" to "source.ts", "cts" to "source.ts",
+        "py" to "source.python", "pyw" to "source.python", "pyi" to "source.python",
+        "java" to "source.java", "kt" to "source.kotlin", "kts" to "source.kotlin",
+        "scala" to "source.scala", "sc" to "source.scala",
+        "groovy" to "source.groovy", "gradle" to "source.groovy",
+        "c" to "source.c", "h" to "source.c",
+        "cpp" to "source.cpp", "cxx" to "source.cpp", "cc" to "source.cpp",
+        "hpp" to "source.cpp", "hh" to "source.cpp",
+        "cs" to "source.cs", "php" to "source.php", "rb" to "source.ruby",
+        "go" to "source.go", "rs" to "source.rust", "swift" to "source.swift",
+        "sql" to "source.sql", "json" to "source.json", "jsonc" to "source.json.comments",
+        "yaml" to "source.yaml", "yml" to "source.yaml", "toml" to "source.toml",
+        "sh" to "source.shell", "bash" to "source.shell", "zsh" to "source.shell",
+        "fish" to "source.shell",
+        "ps1" to "source.powershell", "bat" to "source.batchfile", "cmd" to "source.batchfile",
+        "lua" to "source.lua", "pl" to "source.perl", "pm" to "source.perl",
+        "r" to "source.r", "jl" to "source.julia", "dart" to "source.dart",
+        "graphql" to "source.graphql", "gql" to "source.graphql",
+        "http" to "source.http", "rest" to "source.http",
+        "dockerfile" to "source.dockerfile", "containerfile" to "source.dockerfile",
+        "ini" to "source.ini", "cfg" to "source.ini", "conf" to "source.ini",
+        "properties" to "source.ini", "env" to "source.ini", "editorconfig" to "source.ini",
+        "csv" to "text.csv", "tsv" to "text.tsv",
+    )
+
     fun isHtml(displayName: String): Boolean = extensionOf(displayName) in setOf("html", "htm", "xhtml")
 
     /** Delimiter for a CSV-kind file: tab for `.tsv`, comma otherwise. */

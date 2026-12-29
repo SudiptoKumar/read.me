@@ -156,6 +156,10 @@
     <string name="search_previous_match_description">Попередній збіг</string>
     <string name="search_next_match_description">Наступний збіг</string>
     <string name="search_close_description">Закрити пошук</string>
+    <string name="search_replace_placeholder">Замінити на</string>
+    <string name="search_replace">Замінити</string>
+    <string name="search_replace_all">Все</string>
+    <string name="search_case_sensitive">Враховувати регістр</string>
     <string name="contents_title">Зміст</string>
     <string name="headings_collapse_all">Згорнути все</string>
     <string name="headings_expand_all">Розгорнути все</string>
@@ -348,7 +352,7 @@
     <string name="code_raw">Сирий текст</string>
     <string name="code_preview">Попередній перегляд</string>
     <string name="code_browser">Браузер</string>
-    <string name="code_javascript">JavaScript увімкнено чи ні</string>
+    <string name="code_javascript">JS</string>
     <string name="code_large_notice">Великий файл: показано перші %1$d рядків. Пошук і Копіювати все охоплюють увесь файл.</string>
     <string name="code_table_large_notice">Велика таблиця: показано перші %1$d рядків. Сирий текст показує сам файл.</string>
     <string name="code_no_browser">Браузер для відкриття цього файла не знайдено.</string>

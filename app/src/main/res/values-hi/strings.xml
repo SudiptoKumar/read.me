@@ -152,6 +152,10 @@
     <string name="search_previous_match_description">पिछला मैच</string>
     <string name="search_next_match_description">अगला मैच</string>
     <string name="search_close_description">खोज बंद करें</string>
+    <string name="search_replace_placeholder">इससे बदलें</string>
+    <string name="search_replace">बदलें</string>
+    <string name="search_replace_all">सभी</string>
+    <string name="search_case_sensitive">केस मिलान</string>
     <string name="contents_title">विषय-सूची</string>
     <string name="headings_collapse_all">सभी समेटें</string>
     <string name="headings_expand_all">सभी फैलाएं</string>
@@ -330,7 +334,7 @@
     <string name="code_raw">कच्चा पाठ</string>
     <string name="code_preview">पूर्वावलोकन</string>
     <string name="code_browser">ब्राउज़र</string>
-    <string name="code_javascript">JavaScript चालू या बंद</string>
+    <string name="code_javascript">JS</string>
     <string name="code_large_notice">बड़ी फ़ाइल: पहली %1$d पंक्तियाँ दिखाई जा रही हैं। खोज और सब कॉपी करें पूरी फ़ाइल को कवर करते हैं।</string>
     <string name="code_table_large_notice">बड़ी तालिका: पहली %1$d पंक्तियाँ दिखाई जा रही हैं। कच्चा पाठ फ़ाइल को ही दिखाता है।</string>
     <string name="code_no_browser">इस फ़ाइल को खोलने के लिए कोई ब्राउज़र नहीं मिला।</string>

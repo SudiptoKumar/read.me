@@ -10,6 +10,20 @@ read.me releases and are not listed here.
 
 ## [Unreleased]
 
+## [1.0.7] - 2026-12-30
+
+- CSV and TSV files now open in read.me straight from your file
+  manager, whatever label it puts on them, and from the share sheet
+  too. They open as a beautiful table with a clear header row,
+  light grid lines and numbers lined up, with a Raw view for the
+  source.
+- The editor now colours code syntax as you type, so code is easier
+  to read while you write.
+- HTML files get a cleaner top bar, with handy shortcuts for the
+  things you do most.
+- Find and replace helps you change text across a file without
+  hunting for every match by hand.
+
 ## [1.0.6] - 2026-12-29
 
 - Code, CSV and plain-text files now open directly in read.me: tap an

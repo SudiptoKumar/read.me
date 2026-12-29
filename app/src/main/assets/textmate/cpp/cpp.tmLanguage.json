@@ -1,0 +1,73 @@
+{
+  "name": "C++",
+  "scopeName": "source.cpp",
+  "patterns": [
+    {
+      "name": "comment.block",
+      "begin": "/\\*",
+      "end": "\\*/"
+    },
+    {
+      "name": "comment.line",
+      "match": "//.*$"
+    },
+    {
+      "name": "keyword.control.directive.c",
+      "match": "^\\s*#\\s*[A-Za-z_]+"
+    },
+    {
+      "name": "constant.other.macro.c",
+      "match": "\\b[A-Z][A-Z0-9_]{2,}\\b"
+    },
+    {
+      "name": "support.type.cpp",
+      "match": "\\b(?:int|char|short|long|float|double|unsigned|signed|size_t|bool|void|std|string|vector|map|unique_ptr|shared_ptr)\\b"
+    },
+    {
+      "name": "string.quoted.double",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.single",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "keyword.control",
+      "match": "\\b(?:if|else|for|while|do|switch|case|default|break|continue|return|class|struct|union|enum|namespace|template|typename|public|private|protected|virtual|override|final|static|const|constexpr|inline|new|delete|this|try|catch|throw|noexcept|using|typedef|sizeof|auto|friend|operator|explicit|mutable|volatile|void|concept|requires|co_await|co_return|co_yield)\\b"
+    },
+    {
+      "name": "constant.language",
+      "match": "\\b(?:nullptr|true|false|NULL)\\b"
+    },
+    {
+      "name": "constant.numeric",
+      "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)\\b"
+    },
+    {
+      "name": "entity.name.function",
+      "match": "\\b[A-Za-z_$][\\w$]*(?=\\s*\\()"
+    },
+    {
+      "name": "support.class",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "variable.other.property",
+      "match": "(?<=\\.)[A-Za-z_$][\\w$]*"
+    }
+  ]
+}
