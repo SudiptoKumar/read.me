@@ -4,25 +4,27 @@
 package io.github.sudiptokumar.readme.domain.model
 
 /**
- * What a document IS, recognized from its display-name extension. The v1.0.4 scope
- * fence lives here: ONLY `.txt` (case-insensitive) is [PLAIN_TEXT]; every other name — `.md`,
- * `.markdown`, `.log`, `.csv`, no extension, anything — is [MARKDOWN], i.e. today's behavior.
+ * What a document IS, recognized from its display name. Markdown and plain text keep their
+ * long-standing behaviour; code files open in the colour code viewer and CSV/TSV files in the
+ * table viewer (with a raw view). Detection is by extension (plus a few well-known bare file
+ * names such as `Dockerfile` and `.env`), case-insensitive, never by sniffing the content.
  */
 enum class DocumentKind {
     MARKDOWN,
     PLAIN_TEXT,
+    CODE,
+    CSV,
     ;
 
     companion object {
-        private const val PLAIN_TEXT_EXTENSION = ".txt"
-
-        fun fromDisplayName(displayName: String): DocumentKind =
-            if (displayName.trim().endsWith(PLAIN_TEXT_EXTENSION, ignoreCase = true)) PLAIN_TEXT else MARKDOWN
+        fun fromDisplayName(displayName: String): DocumentKind = CodeFiles.kindOf(displayName)
     }
 }
 
-/** How the reader pane renders the current document. Viewing-only — never touches bytes. */
+/** How the reader pane renders the current document. Viewing-only - never touches bytes. */
 enum class RenderMode {
     MARKDOWN,
     PLAIN,
+    CODE,
+    CSV,
 }

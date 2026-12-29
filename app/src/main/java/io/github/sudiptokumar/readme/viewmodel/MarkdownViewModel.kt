@@ -288,7 +288,7 @@ constructor(
         val override = storage.getRenderModeOverride(uri)
         slot.setRendering(
             expected,
-            renderMode = override ?: defaultRenderMode(kind),
+            renderMode = derivedRenderMode(kind, override),
             plainToggleAvailable = kind == DocumentKind.PLAIN_TEXT,
         )
     }
@@ -869,7 +869,7 @@ constructor(
         // here first.
         val openInEditor = storage.openInEditMode.first()
         val kind = DocumentKind.fromDisplayName(displayName)
-        val renderMode = storage.getRenderModeOverride(uri) ?: defaultRenderMode(kind)
+        val renderMode = derivedRenderMode(kind, storage.getRenderModeOverride(uri))
         return Publication(
             document = Document(
                 uri = uri,
@@ -894,8 +894,24 @@ constructor(
      * down here, not beside [applyDerivedRenderMode], because app/config/ktlint/baseline.xml pins a
      * suppression further up this file BY LINE NUMBER.
      */
-    private fun defaultRenderMode(kind: DocumentKind): RenderMode =
-        if (kind == DocumentKind.PLAIN_TEXT) RenderMode.PLAIN else RenderMode.MARKDOWN
+    private fun defaultRenderMode(kind: DocumentKind): RenderMode = when (kind) {
+        DocumentKind.PLAIN_TEXT -> RenderMode.PLAIN
+        DocumentKind.CODE -> RenderMode.CODE
+        DocumentKind.CSV -> RenderMode.CSV
+        DocumentKind.MARKDOWN -> RenderMode.MARKDOWN
+    }
+
+    /**
+     * A remembered per-file override only wins when it fits the file kind: a `.py` opened before
+     * code support may carry a MARKDOWN/PLAIN override, and honouring it would hide the code
+     * viewer forever. Code and CSV files always open in their own viewer.
+     */
+    private fun derivedRenderMode(kind: DocumentKind, override: RenderMode?): RenderMode =
+        if (kind == DocumentKind.CODE || kind == DocumentKind.CSV) {
+            defaultRenderMode(kind)
+        } else {
+            override ?: defaultRenderMode(kind)
+        }
 
     // ── The reader model (M-172, M-179) ───────────────────────────────────────────────────────
     //

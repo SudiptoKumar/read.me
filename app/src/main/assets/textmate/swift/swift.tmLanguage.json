@@ -1,0 +1,65 @@
+{
+  "name": "Swift",
+  "scopeName": "source.swift",
+  "patterns": [
+    {
+      "name": "comment.block",
+      "begin": "/\\*",
+      "end": "\\*/"
+    },
+    {
+      "name": "comment.line",
+      "match": "//.*$"
+    },
+    {
+      "name": "storage.type.annotation",
+      "match": "@[A-Za-z_][\\w.]*"
+    },
+    {
+      "name": "string.quoted.double",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.single",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "keyword.control",
+      "match": "\\b(?:if|else|for|while|repeat|switch|case|default|break|continue|return|func|class|struct|enum|protocol|extension|import|let|var|guard|defer|do|try|catch|throw|throws|rethrows|in|where|as|is|public|private|fileprivate|internal|open|static|final|override|mutating|lazy|weak|unowned|async|await|actor|some|any|init|deinit|subscript|typealias|associatedtype|operator|inout)\\b"
+    },
+    {
+      "name": "constant.language",
+      "match": "\\b(?:true|false|nil|self|super|Self)\\b"
+    },
+    {
+      "name": "constant.numeric",
+      "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)\\b"
+    },
+    {
+      "name": "entity.name.function",
+      "match": "\\b[A-Za-z_$][\\w$]*(?=\\s*\\()"
+    },
+    {
+      "name": "support.class",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "variable.other.property",
+      "match": "(?<=\\.)[A-Za-z_$][\\w$]*"
+    }
+  ]
+}

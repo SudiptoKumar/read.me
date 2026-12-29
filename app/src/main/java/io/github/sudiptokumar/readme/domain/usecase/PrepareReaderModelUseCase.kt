@@ -48,7 +48,7 @@ class PrepareReaderModelUseCase(
     // (PlainReason.UNRENDERABLE) for the screen to state — so nothing is swallowed silently.
     @Suppress("TooGenericExceptionCaught", "SwallowedException")
     fun prepare(content: String, renderMode: RenderMode, bareLinks: Set<String> = emptySet()): ReaderModel = when {
-        renderMode == RenderMode.PLAIN -> plain(content, renderMode, PlainReason.PLAIN_TEXT)
+        renderMode != RenderMode.MARKDOWN -> plain(content, renderMode, PlainReason.PLAIN_TEXT)
         content.length > markdownCeilingChars -> plain(content, renderMode, PlainReason.TOO_LARGE)
         else -> try {
             markdown(content, renderMode, bareLinks)
@@ -67,7 +67,7 @@ class PrepareReaderModelUseCase(
      * caller that has no model to ask (search while the editor is open).
      */
     fun showsAsPlain(content: String, renderMode: RenderMode): Boolean =
-        renderMode == RenderMode.PLAIN || content.length > markdownCeilingChars
+        renderMode != RenderMode.MARKDOWN || content.length > markdownCeilingChars
 
     private fun markdown(content: String, renderMode: RenderMode, bareLinks: Set<String>): ReaderModel {
         val parsed = parse(content)

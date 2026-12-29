@@ -6,7 +6,7 @@ package io.github.sudiptokumar.readme.domain.model
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The scope fence, pinned: ONLY `.txt` (case-insensitive) is plain text. */
+/** Kind detection, pinned: `.txt` plain, Markdown stays Markdown, code and CSV get their viewers. */
 class DocumentKindTest {
 
     private fun kind(name: String) = DocumentKind.fromDisplayName(name)
@@ -27,12 +27,27 @@ class DocumentKindTest {
 
     @Test fun txtThenMd() = assertEquals(DocumentKind.MARKDOWN, kind("a.txt.md"))
 
-    // The fence: adjacent plain-ish extensions stay MARKDOWN (today's behavior) until widened.
-    @Test fun log() = assertEquals(DocumentKind.MARKDOWN, kind("app.log"))
+    @Test fun log() = assertEquals(DocumentKind.CODE, kind("app.log"))
 
-    @Test fun csv() = assertEquals(DocumentKind.MARKDOWN, kind("data.csv"))
+    @Test fun csv() = assertEquals(DocumentKind.CSV, kind("data.csv"))
 
-    @Test fun textExtension() = assertEquals(DocumentKind.MARKDOWN, kind("notes.text"))
+    @Test fun tsv() = assertEquals(DocumentKind.CSV, kind("data.TSV"))
+
+    @Test fun textExtension() = assertEquals(DocumentKind.PLAIN_TEXT, kind("notes.text"))
+
+    @Test fun html() = assertEquals(DocumentKind.CODE, kind("index.html"))
+
+    @Test fun python() = assertEquals(DocumentKind.CODE, kind("main.PY"))
+
+    @Test fun typescript() = assertEquals(DocumentKind.CODE, kind("app.tsx"))
+
+    @Test fun dockerfileBare() = assertEquals(DocumentKind.CODE, kind("Dockerfile"))
+
+    @Test fun envBare() = assertEquals(DocumentKind.CODE, kind(".env"))
+
+    @Test fun envVariant() = assertEquals(DocumentKind.CODE, kind(".env.local"))
+
+    @Test fun unknownExtensionStaysMarkdown() = assertEquals(DocumentKind.MARKDOWN, kind("photo.png"))
 
     @Test fun noExtension() = assertEquals(DocumentKind.MARKDOWN, kind("README"))
 

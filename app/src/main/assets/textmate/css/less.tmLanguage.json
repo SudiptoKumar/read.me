@@ -1,0 +1,93 @@
+{
+  "name": "Less",
+  "scopeName": "source.css.less",
+  "patterns": [
+    {
+      "name": "variable.less",
+      "match": "@[\\w-]+(?=\\s*:)"
+    },
+    {
+      "name": "comment.block",
+      "begin": "/\\*",
+      "end": "\\*/"
+    },
+    {
+      "name": "comment.line",
+      "match": "//.*$"
+    },
+    {
+      "name": "string.quoted.double",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.single",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "keyword.control.at-rule.css",
+      "match": "@[A-Za-z-]+"
+    },
+    {
+      "name": "variable.css",
+      "match": "--[\\w-]+"
+    },
+    {
+      "name": "constant.other.color.rgb-value.css",
+      "match": "#(?:[0-9a-fA-F]{3,8})\\b"
+    },
+    {
+      "name": "support.type.property-name.css",
+      "match": "(?<=[{;])\\s*[-A-Za-z]+(?=\\s*:)"
+    },
+    {
+      "name": "support.type.property-name.css",
+      "match": "^\\s*[-A-Za-z]+(?=\\s*:)"
+    },
+    {
+      "name": "keyword.other.important.css",
+      "match": "!\\s*important\\b"
+    },
+    {
+      "name": "entity.name.function.css",
+      "match": "\\b[A-Za-z-]+(?=\\()"
+    },
+    {
+      "name": "constant.numeric.css",
+      "match": "-?\\b\\d+(?:\\.\\d+)?(?:px|em|rem|%|vh|vw|vmin|vmax|svh|svw|s|ms|deg|rad|fr|ch|ex|cm|mm|in|pt|pc|lh)?\\b"
+    },
+    {
+      "name": "entity.other.attribute-name.class.css",
+      "match": "\\.[A-Za-z_-][\\w-]*"
+    },
+    {
+      "name": "entity.other.attribute-name.id.css",
+      "match": "#[A-Za-z_-][\\w-]*"
+    },
+    {
+      "name": "entity.other.attribute-name.pseudo-class.css",
+      "match": "::?[A-Za-z-]+"
+    },
+    {
+      "name": "entity.name.tag.css",
+      "match": "(?:^|(?<=[},]))\\s*[A-Za-z][\\w-]*(?=[\\s,{.:#\\[])"
+    },
+    {
+      "name": "support.constant.property-value.css",
+      "match": "\\b(?:auto|none|inherit|initial|unset|block|inline|inline-block|flex|grid|absolute|relative|fixed|sticky|static|hidden|visible|bold|normal|center|left|right|solid|dashed|dotted|transparent|currentColor|pointer|wrap|nowrap|column|row)\\b"
+    }
+  ]
+}

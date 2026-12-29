@@ -116,7 +116,7 @@
     <string name="welcome_open_file">Відкрити файл</string>
     <string name="welcome_create_file">Новий файл</string>
     <string name="welcome_browse_all_files">Не бачите свій файл? Переглянути всі файли</string>
-    <string name="welcome_supports_md">Підтримує файли .md</string>
+    <string name="welcome_supports_md">Підтримує файли .md, коду, CSV і .txt</string>
     <string name="welcome_settings_description">Налаштування</string>
     <string name="welcome_clear_recents_title">Очистити останні файли?</string>
     <string name="welcome_clear_recents_message">Це видалить усі записи зі списку «Останні». Ваші файли не буде видалено.</string>
@@ -156,6 +156,10 @@
     <string name="search_previous_match_description">Попередній збіг</string>
     <string name="search_next_match_description">Наступний збіг</string>
     <string name="search_close_description">Закрити пошук</string>
+    <string name="search_replace_placeholder">Замінити на</string>
+    <string name="search_replace">Замінити</string>
+    <string name="search_replace_all">Все</string>
+    <string name="search_case_sensitive">Враховувати регістр</string>
     <string name="contents_title">Зміст</string>
     <string name="headings_collapse_all">Згорнути все</string>
     <string name="headings_expand_all">Розгорнути все</string>
@@ -342,4 +346,14 @@
     <string name="settings_portfolio_summary">sudiptokumar.vercel.app</string>
     <string name="settings_coffee">Пригостити кавою</string>
     <string name="settings_coffee_summary">Підтримати розробку read.me</string>
+    <string name="code_wrap">Переносити</string>
+    <string name="code_copy_all">Копіювати все</string>
+    <string name="code_table">Таблиця</string>
+    <string name="code_raw">Сирий текст</string>
+    <string name="code_preview">Попередній перегляд</string>
+    <string name="code_browser">Браузер</string>
+    <string name="code_large_notice">Великий файл: показано перші %1$d рядків. Пошук і Копіювати все охоплюють увесь файл.</string>
+    <string name="code_table_large_notice">Велика таблиця: показано перші %1$d рядків. Сирий текст показує сам файл.</string>
+    <string name="code_no_browser">Браузер для відкриття цього файла не знайдено.</string>
+    <string name="code_html_note">Попередній перегляд працює офлайн. Пов’язані файли поруч завантажуються, коли Android дозволяє доступ до них; браузер може їх блокувати.</string>
 </resources>

@@ -44,6 +44,14 @@ that looks designed rather than dumped.
 - **Full GitHub-Flavored Markdown** – headings, emphasis, lists, task lists, blockquotes, tables,
   fenced code, thematic breaks, links, and pictures stored with the note (web pictures are not downloaded).
 - **Native syntax highlighting** for fenced code blocks, with a one-tap copy button.
+- **Code, CSV and TXT files open directly** - tap an HTML, CSS, JavaScript, TypeScript, Python,
+  Java, Kotlin, C/C++, PHP, Ruby, Go, Rust, SQL, JSON, YAML, shell, INI, Dockerfile, log, TXT or
+  CSV/TSV file in any file manager and it opens in read.me with full colour syntax highlighting,
+  line numbers, a wrap toggle, copy-all, font size and in-file search. CSV/TSV open as a table
+  with a sticky header row and a Raw view. HTML files also get an offline in-app **Preview**
+  (JavaScript off until you turn it on, no remote loads) and a **Browser** button that opens the
+  file in your default browser; linked files beside the HTML load when Android allows access to
+  them, and a browser may block local linked files.
 - **LaTeX math** – inline (`$…$` or `$$…$$`) and block `$$…$$`, rendered as crisp native bitmaps
   (no WebView). Single-`$` parsing is currency-aware, so `$5 and $10` stays plain text.
 - **Reader + source editor** – toggle between a polished reader and a real code editor with
@@ -76,7 +84,7 @@ that looks designed rather than dumped.
 
 ## Screenshots
 
-Coming soon – fresh screenshots with the read.me identity are on the way. In the meantime, the
+Coming soon - fresh screenshots with the read.me identity are on the way, including the new code, CSV table and HTML preview views. In the meantime, the
 [test packs](docs/test-packs/README.md) are real Markdown documents you can open in the app to see
 how it renders your kind of file.
 

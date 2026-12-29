@@ -114,7 +114,7 @@
     <string name="welcome_open_file">Datei öffnen</string>
     <string name="welcome_create_file">Neue Datei</string>
     <string name="welcome_browse_all_files">Ihre Datei fehlt? Alle Dateien durchsuchen</string>
-    <string name="welcome_supports_md">Unterstützt .md-Dateien</string>
+    <string name="welcome_supports_md">Unterstützt .md-, Code-, CSV- und .txt-Dateien</string>
     <string name="welcome_settings_description">Einstellungen</string>
     <string name="welcome_clear_recents_title">Kürzlich geöffnete Dateien leeren?</string>
     <string name="welcome_clear_recents_message">Dadurch wird jeder Eintrag aus Ihrer Liste „Kürzlich geöffnet“ entfernt. Ihre Dateien werden nicht gelöscht.</string>
@@ -152,6 +152,10 @@
     <string name="search_previous_match_description">Vorheriger Treffer</string>
     <string name="search_next_match_description">Nächster Treffer</string>
     <string name="search_close_description">Suche schließen</string>
+    <string name="search_replace_placeholder">Ersetzen durch</string>
+    <string name="search_replace">Ersetzen</string>
+    <string name="search_replace_all">Alle</string>
+    <string name="search_case_sensitive">Groß-/Kleinschreibung</string>
     <string name="contents_title">Inhaltsverzeichnis</string>
     <string name="headings_collapse_all">Alle einklappen</string>
     <string name="headings_expand_all">Alle ausklappen</string>
@@ -324,4 +328,14 @@
     <string name="settings_portfolio_summary">sudiptokumar.vercel.app</string>
     <string name="settings_coffee">Einen Kaffee spendieren</string>
     <string name="settings_coffee_summary">Entwicklung von read.me unterstützen</string>
+    <string name="code_wrap">Umbrechen</string>
+    <string name="code_copy_all">Alles kopieren</string>
+    <string name="code_table">Tabelle</string>
+    <string name="code_raw">Rohtext</string>
+    <string name="code_preview">Vorschau</string>
+    <string name="code_browser">Im Browser</string>
+    <string name="code_large_notice">Große Datei: Die ersten %1$d Zeilen werden gezeigt. Suche und Alles kopieren umfassen die ganze Datei.</string>
+    <string name="code_table_large_notice">Große Tabelle: Die ersten %1$d Zeilen werden gezeigt. Rohtext zeigt die Datei selbst.</string>
+    <string name="code_no_browser">Kein Browser zum Öffnen dieser Datei gefunden.</string>
+    <string name="code_html_note">Die Vorschau arbeitet offline. Verknüpfte Dateien daneben laden, wenn Android den Zugriff erlaubt; ein Browser kann sie blockieren.</string>
 </resources>

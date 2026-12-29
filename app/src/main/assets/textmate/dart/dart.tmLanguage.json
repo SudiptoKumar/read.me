@@ -1,0 +1,65 @@
+{
+  "name": "Dart",
+  "scopeName": "source.dart",
+  "patterns": [
+    {
+      "name": "comment.block",
+      "begin": "/\\*",
+      "end": "\\*/"
+    },
+    {
+      "name": "comment.line",
+      "match": "//.*$"
+    },
+    {
+      "name": "storage.type.annotation",
+      "match": "@[A-Za-z_][\\w.]*"
+    },
+    {
+      "name": "string.quoted.double",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.single",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "keyword.control",
+      "match": "\\b(?:if|else|for|while|do|switch|case|default|break|continue|return|class|extends|implements|mixin|enum|extension|import|export|library|part|final|const|var|late|static|abstract|async|await|yield|try|catch|finally|throw|rethrow|in|is|as|new|void|get|set|factory|typedef|required|show|hide|of)\\b"
+    },
+    {
+      "name": "constant.language",
+      "match": "\\b(?:true|false|null|this|super)\\b"
+    },
+    {
+      "name": "constant.numeric",
+      "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)\\b"
+    },
+    {
+      "name": "entity.name.function",
+      "match": "\\b[A-Za-z_$][\\w$]*(?=\\s*\\()"
+    },
+    {
+      "name": "support.class",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "variable.other.property",
+      "match": "(?<=\\.)[A-Za-z_$][\\w$]*"
+    }
+  ]
+}

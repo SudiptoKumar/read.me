@@ -1,0 +1,47 @@
+{
+  "name": "SQL",
+  "scopeName": "source.sql",
+  "patterns": [
+    {
+      "name": "comment.block",
+      "begin": "/\\*",
+      "end": "\\*/"
+    },
+    {
+      "name": "comment.line.sql",
+      "match": "--.*$"
+    },
+    {
+      "name": "string.quoted.single.sql",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape.sql",
+          "match": "''"
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.double.sql",
+      "begin": "\"",
+      "end": "\""
+    },
+    {
+      "name": "keyword.control.sql",
+      "match": "(?i)\\b(?:select|from|where|insert|into|values|update|set|delete|create|table|drop|alter|add|primary|key|foreign|references|join|inner|left|right|full|outer|on|group|by|order|having|limit|offset|union|all|distinct|as|and|or|not|null|is|in|like|between|exists|case|when|then|else|end|index|view|trigger|begin|commit|rollback|transaction|if|exists|returning|with|count)\\b"
+    },
+    {
+      "name": "support.type.sql",
+      "match": "(?i)\\b(?:int|integer|bigint|smallint|varchar|char|text|boolean|bool|date|datetime|timestamp|real|float|double|decimal|numeric|serial|blob|json|jsonb|uuid)\\b"
+    },
+    {
+      "name": "constant.numeric",
+      "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)\\b"
+    },
+    {
+      "name": "entity.name.function",
+      "match": "\\b[A-Za-z_$][\\w$]*(?=\\s*\\()"
+    }
+  ]
+}

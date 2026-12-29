@@ -91,12 +91,16 @@ import io.github.sudiptokumar.readme.domain.model.RenderMode
 import io.github.sudiptokumar.readme.domain.model.ThemeMode
 import io.github.sudiptokumar.readme.domain.model.effectiveTheme
 import io.github.sudiptokumar.readme.domain.model.versionLabel
+import io.github.sudiptokumar.readme.rendering.CodeHighlighting
 import io.github.sudiptokumar.readme.rendering.MarkwonRenderer
 import io.github.sudiptokumar.readme.rendering.mermaid.MermaidDiagramRenderer
 import io.github.sudiptokumar.readme.repository.StrandedSlot
 import io.github.sudiptokumar.readme.ui.components.AccessibleCodeEditor
+import io.github.sudiptokumar.readme.ui.components.applyFindReplace
 import io.github.sudiptokumar.readme.ui.components.AppLanguage
 import io.github.sudiptokumar.readme.ui.components.COFFEE_URL
+import io.github.sudiptokumar.readme.ui.components.CodeFileViewer
+import io.github.sudiptokumar.readme.ui.components.CsvFileViewer
 import io.github.sudiptokumar.readme.ui.components.EditorController
 import io.github.sudiptokumar.readme.ui.components.FileNameText
 import io.github.sudiptokumar.readme.ui.components.HeadingsDrawer
@@ -242,6 +246,9 @@ fun MainScreen(
     // M-301: bumped on every toolbar Search press, so pressing Search with the bar already open
     // puts focus back in the field (setSearchVisible(true) alone is then a no-op).
     var searchFocusRequest by remember { mutableIntStateOf(0) }
+    // Find & replace (v1.0.7): replacement text + case toggle, editor mode only.
+    var replaceText by remember { mutableStateOf("") }
+    var replaceCaseSensitive by remember { mutableStateOf(false) }
 
     // Warm-intent file waiting on the unsaved-changes prompt
     val pendingOpenUri = viewModel.pendingOpenUri.collectAsStateWithLifecycle()
@@ -1052,6 +1059,23 @@ fun MainScreen(
                             onNext = { viewModel.nextMatch() },
                             onClose = { viewModel.setSearchVisible(false) },
                             focusRequestKey = searchFocusRequest,
+                            replaceEnabled = mode.value == ViewMode.EDITOR,
+                            replacement = replaceText,
+                            onReplacementChange = { replaceText = it },
+                            caseSensitive = replaceCaseSensitive,
+                            onCaseSensitiveChange = { replaceCaseSensitive = it },
+                            onReplace = {
+                                soraCodeEditor.applyFindReplace(
+                                    searchQuery.value, replaceText, replaceCaseSensitive, all = false,
+                                )
+                                viewModel.updateSearchQuery(searchQuery.value)
+                            },
+                            onReplaceAll = {
+                                soraCodeEditor.applyFindReplace(
+                                    searchQuery.value, replaceText, replaceCaseSensitive, all = true,
+                                )
+                                viewModel.updateSearchQuery(searchQuery.value)
+                            },
                         )
                     }
                 }
@@ -1169,7 +1193,13 @@ fun MainScreen(
                                     // mislabel .md as application/octet-stream are served by the
                                     // "Browse all files" fallback below (onOpenAnyFile).
                                     filePickerLauncher.launch(
-                                        arrayOf("text/markdown", "text/plain", "text/*"),
+                                        arrayOf(
+                                            "text/markdown", "text/plain", "text/*",
+                                            "application/octet-stream", "application/json",
+                                            "application/javascript", "application/xml",
+                                            "application/yaml", "application/toml",
+                                            "application/x-sh", "application/sql",
+                                        ),
                                     )
                                 },
                                 // M-91: a blank document straight in the editor. No picker here
@@ -1209,7 +1239,43 @@ fun MainScreen(
                                     // (like the editor already does) — otherwise a scrolled-to
                                     // search match near the document end is painted correctly but
                                     // hidden behind the keyboard with no room to scroll above it.
-                                    MarkdownPreview(
+                                    if (renderMode.value == RenderMode.CODE) {
+                                        CodeFileViewer(
+                                            content = currentDocument.value!!.content,
+                                            displayName = currentDocument.value!!.displayName,
+                                            documentUri = currentDocument.value!!.uri,
+                                            documentKey = currentDocument.value!!.id,
+                                            highlighting = remember(renderer) {
+                                                CodeHighlighting(
+                                                    renderer.codeHighlighter,
+                                                    scope = null,
+                                                    prism4j = renderer.prism4jHighlighter,
+                                                )
+                                            },
+                                            fontScale = previewFontScale.value,
+                                            wrapDefault = wrapCodeLines.value,
+                                            searchMatches = searchMatches.value,
+                                            currentMatchIndex = currentMatchIndex.value,
+                                            modifier = Modifier.fillMaxSize().imePadding(),
+                                        )
+                                    } else if (renderMode.value == RenderMode.CSV) {
+                                        CsvFileViewer(
+                                            content = currentDocument.value!!.content,
+                                            displayName = currentDocument.value!!.displayName,
+                                            highlighting = remember(renderer) {
+                                                CodeHighlighting(
+                                                    renderer.codeHighlighter,
+                                                    scope = null,
+                                                    prism4j = renderer.prism4jHighlighter,
+                                                )
+                                            },
+                                            fontScale = previewFontScale.value,
+                                            wrapDefault = wrapCodeLines.value,
+                                            searchMatches = searchMatches.value,
+                                            currentMatchIndex = currentMatchIndex.value,
+                                            modifier = Modifier.fillMaxSize().imePadding(),
+                                        )
+                                    } else MarkdownPreview(
                                         modifier = Modifier.fillMaxSize().imePadding(),
                                         model = readerModel.value?.takeIf {
                                             it.content === currentDocument.value!!.content
@@ -1291,7 +1357,11 @@ fun MainScreen(
                                             fontScale = editorFontScale.value,
                                             fontSet = fontSet,
                                             themeMode = shownTheme,
-                                            plainText = plainToggleAvailable.value,
+                                            // Code files colour live in Edit mode by name
+                                            // (v1.0.7); only .txt and CSV stay plain.
+                                            plainText = plainToggleAvailable.value ||
+                                                renderMode.value == RenderMode.CSV,
+                                            displayName = editorFileName,
                                             scrollPosition = editorScroll.value,
                                             onScrollChanged = { position ->
                                                 viewModel.updateEditorScroll(position)

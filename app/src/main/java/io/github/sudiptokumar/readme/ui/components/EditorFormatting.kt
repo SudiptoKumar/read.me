@@ -3,6 +3,9 @@
 
 package io.github.sudiptokumar.readme.ui.components
 
+import io.github.sudiptokumar.readme.domain.editor.FindReplace
+import io.github.sudiptokumar.readme.domain.editor.HtmlShortcut
+import io.github.sudiptokumar.readme.domain.editor.HtmlShortcuts
 import io.github.sudiptokumar.readme.domain.markdown.FormatAction
 import io.github.sudiptokumar.readme.domain.markdown.MarkdownFormatting
 import io.github.rosemoe.sora.widget.CodeEditor
@@ -21,15 +24,70 @@ import io.github.rosemoe.sora.widget.CodeEditor
  * [fileOffsetOf] and [editorOffsetOf], each mapped just before it is used.
  */
 fun CodeEditor.applyFormat(action: FormatAction) {
+    if (!isEditable) return
+    applyEditResult(
+        MarkdownFormatting.apply(
+            currentFileText(),
+            fileOffsetOf(cursor.left),
+            fileOffsetOf(cursor.right),
+            action,
+        ),
+    )
+}
+
+/** HTML shortcut bar tap (v1.0.7): same one-undo-step batch edit as formatting. */
+fun CodeEditor.applyHtmlShortcut(shortcut: HtmlShortcut) {
+    if (!isEditable) return
+    applyEditResult(
+        HtmlShortcuts.apply(
+            currentFileText(),
+            fileOffsetOf(cursor.left),
+            fileOffsetOf(cursor.right),
+            shortcut,
+        ),
+    )
+}
+
+/**
+ * Find & replace in the editor (v1.0.7): replaces through the editor's own
+ * text so it is one undo step and change events flow like typing. Returns how
+ * many hits were replaced. [all] false replaces the hit at/after the caret.
+ */
+fun CodeEditor.applyFindReplace(
+    query: String,
+    replacement: String,
+    caseSensitive: Boolean,
+    all: Boolean,
+): Int {
+    if (!isEditable || query.isEmpty()) return 0
+    val fileText = currentFileText()
+    val caret = fileOffsetOf(cursor.left)
+    val result = if (all) {
+        FindReplace.replaceAll(fileText, query, replacement, caseSensitive, caret)
+    } else {
+        FindReplace.replaceOne(fileText, query, replacement, caseSensitive, caret)
+    }
+    if (result.replaced == 0) return 0
+    // One replacement spanning the changed range keeps offsets simple; for
+    // replace-all that range is the whole document, still one batch edit.
+    val hits = FindReplace.findAll(fileText, query, caseSensitive)
+    val from = if (all) hits.first() else hits.firstOrNull { it >= caret } ?: hits.first()
+    val to = if (all) hits.last() + query.length else from + query.length
+    val middle = result.text.substring(from, result.text.length - (fileText.length - to))
+    applyEditResult(
+        MarkdownFormatting.Result(
+            replacements = listOf(MarkdownFormatting.Replacement(from, to, middle)),
+            selectionStart = result.nextOffset,
+            selectionEnd = result.nextOffset,
+        ),
+    )
+    return result.replaced
+}
+
+private fun CodeEditor.applyEditResult(result: MarkdownFormatting.Result) {
     // isEditable is false while Sora is still measuring the text; an edit then would throw.
     if (!isEditable) return
     val content = text
-    val result = MarkdownFormatting.apply(
-        currentFileText(),
-        fileOffsetOf(cursor.left),
-        fileOffsetOf(cursor.right),
-        action,
-    )
     if (result.replacements.isEmpty()) return
 
     content.beginBatchEdit()

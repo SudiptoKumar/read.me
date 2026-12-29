@@ -72,7 +72,7 @@ internal fun topLevelBlocksForMode(
     content: String,
     renderMode: io.github.sudiptokumar.readme.domain.model.RenderMode,
 ): List<org.commonmark.node.Node> {
-    if (renderMode != io.github.sudiptokumar.readme.domain.model.RenderMode.PLAIN) return parseTopLevelBlocks(markwon, content)
+    if (renderMode == io.github.sudiptokumar.readme.domain.model.RenderMode.MARKDOWN) return parseTopLevelBlocks(markwon, content)
     // No reader cap: the PDF paginates whole blocks, so a forced seam would leave half-empty pages, and
     // it lays out off the main thread, so a long line is printed whole (S8-A61).
     val document = io.github.sudiptokumar.readme.rendering.PlainTextBlocks.build(

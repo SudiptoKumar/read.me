@@ -27,7 +27,9 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.res.ResourcesCompat
 import io.github.sudiptokumar.readme.R
+import io.github.sudiptokumar.readme.domain.editor.HtmlShortcut
 import io.github.sudiptokumar.readme.domain.folders.OpenFileLine
+import io.github.sudiptokumar.readme.domain.model.CodeFiles
 import io.github.sudiptokumar.readme.domain.model.ThemeMode
 import io.github.sudiptokumar.readme.ui.theme.FontSet
 import io.github.sudiptokumar.readme.ui.theme.FontSets
@@ -94,6 +96,10 @@ fun MarkdownEditor(
     fontSet: FontSet = FontSets.DEFAULT,
     themeMode: ThemeMode = ThemeMode.DARK,
     plainText: Boolean = false,
+    // v1.0.7: the open file's name picks the editor grammar (HTML/CSS/JS/... colour live in
+    // Edit mode, not only in the reader). Blank keeps the Markdown grammar, as before, for a
+    // document with no name yet; an unknown extension edits plain (CodeFiles.editorScopeOf).
+    displayName: String = "",
     scrollPosition: Int = 0,
     onScrollChanged: (Int) -> Unit = {},
     initialCursor: Int = 0,
@@ -174,6 +180,14 @@ fun MarkdownEditor(
         }
     }
 
+    // The grammar for this document: plain text and the large-file cap (syntaxHighlighting =
+    // false, M-154) stay monochrome; otherwise the file name's scope, Markdown by default.
+    val editorScope: String? = when {
+        plainText || !syntaxHighlighting -> null
+        displayName.isBlank() -> MARKDOWN_SCOPE
+        else -> CodeFiles.editorScopeOf(displayName)
+    }
+
     val c = mdColors()
     Column(
         modifier = modifier
@@ -224,7 +238,7 @@ fun MarkdownEditor(
                     // styles land after the switch to plain text (M-31). M-154: a document too large
                     // to highlight takes the plain language too, or the analyzer copies and
                     // tokenizes the large text anyway.
-                    applyEditorLanguage(editor, plainText || !syntaxHighlighting)
+                    applyEditorLanguage(editor, editorScope)
 
                     // Issue #15 / M-340: Sora's setText builds a new Content, which drops the undo
                     // history and puts the caret and the scroll back to the top. When the editor
@@ -275,7 +289,7 @@ fun MarkdownEditor(
                         editor.colorScheme = createFallbackColorScheme(c)
                     } else {
                         try {
-                            setupTextMateHighlighting(context, editor, themeMode, c, plainText)
+                            setupTextMateHighlighting(context, editor, themeMode, c, plainText, editorScope)
                         } catch (e: Exception) {
                             Log.w("MarkdownEditor", "TextMate highlighting setup failed, using default colors", e)
                             // Fallback: use a plain color scheme without highlighting (Safeguard 3)
@@ -316,7 +330,7 @@ fun MarkdownEditor(
                     // goes BEFORE the content: setText under the previous document's Markdown
                     // grammar starts an analysis whose styles land after the switch to plain
                     // text, so a .txt opened after a .md kept the Markdown colours (M-31).
-                    applyEditorLanguage(editor, plainText)
+                    applyEditorLanguage(editor, editorScope)
 
                     // Update editor content only if it changed upstream (not on every recomposition)
                     if (!editor.holdsFile(content)) {
@@ -359,21 +373,97 @@ fun MarkdownEditor(
             // where it was: MainScreen's DisposableEffect calls release() (D4-REVIEW-3).
         )
         if (formattingBarEnabled) {
-            FormattingBar(
-                onAction = { action -> codeEditor?.applyFormat(action) },
-                onUndo = onUndo,
-                onRedo = onRedo,
-                undoRedo = undoRedo,
-            )
+            if (CodeFiles.isHtml(displayName)) {
+                HtmlShortcutBar(
+                    onShortcut = { shortcut: HtmlShortcut -> codeEditor?.applyHtmlShortcut(shortcut) },
+                    onUndo = onUndo,
+                    onRedo = onRedo,
+                    undoRedo = undoRedo,
+                )
+            } else {
+                FormattingBar(
+                    onAction = { action -> codeEditor?.applyFormat(action) },
+                    onUndo = onUndo,
+                    onRedo = onRedo,
+                    undoRedo = undoRedo,
+                )
+            }
         }
     }
 }
 
+/** The Markdown grammar's scope; the editor's default for a nameless document. */
+internal const val MARKDOWN_SCOPE = "text.html.markdown"
+
 /**
- * Setup TextMate syntax highlighting for markdown.
- * Initializes the TextMate registry, grammar, and theme once per app.
+ * Every grammar the editor can colour with, scope to asset path (v1.0.7). The bundled upstream
+ * grammars (TypeScript, PHP, Rust, ...) are the same files the reader uses; the rest are small
+ * original grammars written for the editor, so HTML/CSS/JS/Python/... colour live while typing,
+ * not only in the reader. `CodeFiles.editorScopeOf` only ever returns a scope listed here (or
+ * null for plain); the editor grammar test pins that, and each file's declared `scopeName`.
+ * Registering a scope also lets other grammars embed it: HTML's `<style>`/`<script>`, PHP's
+ * HTML/CSS/JS, Markdown's fenced blocks.
+ */
+internal val EDITOR_GRAMMARS: Map<String, String> = mapOf(
+    MARKDOWN_SCOPE to "textmate/markdown/markdown.tmLanguage.json",
+    "text.html.basic" to "textmate/html/html.tmLanguage.json",
+    "text.xml" to "textmate/xml/xml.tmLanguage.json",
+    "source.css" to "textmate/css/css.tmLanguage.json",
+    "source.css.scss" to "textmate/css/scss.tmLanguage.json",
+    "source.css.less" to "textmate/css/less.tmLanguage.json",
+    "source.js" to "textmate/javascript/javascript.tmLanguage.json",
+    "source.js.jsx" to "textmate/javascript/jsx.tmLanguage.json",
+    "source.ts" to "textmate/typescript/TypeScript.tmLanguage.json",
+    "source.python" to "textmate/python/python.tmLanguage.json",
+    "source.java" to "textmate/java/java.tmLanguage.json",
+    "source.kotlin" to "textmate/kotlin/kotlin.tmLanguage.json",
+    "source.scala" to "textmate/scala/scala.tmLanguage.json",
+    "source.groovy" to "textmate/groovy/groovy.tmLanguage.json",
+    "source.c" to "textmate/c/c.tmLanguage.json",
+    "source.cpp" to "textmate/cpp/cpp.tmLanguage.json",
+    "source.cs" to "textmate/csharp/csharp.tmLanguage.json",
+    "source.php" to "textmate/php/php.tmLanguage.json",
+    "source.ruby" to "textmate/ruby/ruby.tmLanguage.json",
+    "source.go" to "textmate/go/go.tmLanguage.json",
+    "source.rust" to "textmate/rust/rust.tmLanguage.json",
+    "source.swift" to "textmate/swift/swift.tmLanguage.json",
+    "source.dart" to "textmate/dart/dart.tmLanguage.json",
+    "source.sql" to "textmate/sql/sql.tmLanguage.json",
+    "source.json" to "textmate/json/json.tmLanguage.json",
+    "source.json.comments" to "textmate/jsonc/JSONC.tmLanguage.json",
+    "source.yaml" to "textmate/yaml/yaml.tmLanguage.json",
+    "source.toml" to "textmate/toml/toml.tmLanguage.json",
+    "source.shell" to "textmate/shellscript/shell-unix-bash.tmLanguage.json",
+    "source.powershell" to "textmate/powershell/powershell.tmLanguage.json",
+    "source.batchfile" to "textmate/bat/batchfile.tmLanguage.json",
+    "source.lua" to "textmate/lua/lua.tmLanguage.json",
+    "source.perl" to "textmate/perl/perl.tmLanguage.json",
+    "source.r" to "textmate/r/r.tmLanguage.json",
+    "source.julia" to "textmate/julia/julia.tmLanguage.json",
+    "source.dockerfile" to "textmate/docker/docker.tmLanguage.json",
+    "source.graphql" to "textmate/graphql/graphql.json",
+    "source.http" to "textmate/http/http.tmLanguage.json",
+    "source.ini" to "textmate/ini/ini.tmLanguage.json",
+    "text.csv" to "textmate/csv/csv.tmLanguage.json",
+    "text.tsv" to "textmate/csv/tsv.tmLanguage.json",
+)
+
+/**
+ * The scope last installed on each editor ("" for plain), so the update path, which runs on
+ * every keystroke, can no-op when the language is already right. Sora does not expose a
+ * TextMateLanguage's scope, and reinstalling it would restart the analysis each keystroke.
+ * Weak keys: a released editor takes its entry with it.
+ */
+private val appliedEditorScopes = java.util.Collections.synchronizedMap(
+    java.util.WeakHashMap<CodeEditor, String>(),
+)
+
+/**
+ * Setup TextMate syntax highlighting for the open document.
+ * Initializes the TextMate registry, grammars, and theme once per app.
  * Loads md-dark.json, md-amoled.json or md-light.json based on themeMode.
- * The colour scheme is installed for every document; [plainText] only picks the language.
+ * The colour scheme is installed for every document; [editorScope] only picks the language
+ * (null = plain text). [plainText] is kept for the older call shape: it forces plain.
  */
 internal fun setupTextMateHighlighting(
     context: Context,
@@ -381,6 +471,7 @@ internal fun setupTextMateHighlighting(
     themeMode: ThemeMode = ThemeMode.DARK,
     colorScheme: ReadMeColorScheme,
     plainText: Boolean = false,
+    editorScope: String? = if (plainText) null else MARKDOWN_SCOPE,
 ) {
     try {
         // Initialize file provider for TextMate assets
@@ -411,31 +502,25 @@ internal fun setupTextMateHighlighting(
             themeRegistry.loadTheme(themeModel)
         }
 
-        // Load the markdown grammar
+        // Register every editor grammar. NOTE: do NOT call defaultScopeName() — it rewrites a
+        // scope to "source.<scope>", which mismatches the grammar file's declared scopeName and
+        // makes grammar loading throw (→ no highlighting).
         val grammarRegistry = io.github.rosemoe.sora.langs.textmate.registry.GrammarRegistry.getInstance()
         grammarRegistry.loadGrammars(
             io.github.rosemoe.sora.langs.textmate.registry.dsl.languages {
-                language("text.html.markdown") {
-                    grammar = "textmate/markdown/markdown.tmLanguage.json"
-                    // NOTE: do NOT call defaultScopeName() — it rewrites the scope to
-                    // "source.text.html.markdown", which mismatches the grammar file's declared
-                    // scope "text.html.markdown" and makes grammar loading throw (→ no highlighting).
+                for ((scope, asset) in EDITOR_GRAMMARS) {
+                    language(scope) { grammar = asset }
                 }
             },
         )
 
-        // Apply the theme and grammar to the editor
+        // Apply the theme and grammar to the editor. Only the language and scheme change here,
+        // never the text, so caret, selection and undo history are untouched.
         val textMateColorScheme = io.github.rosemoe.sora.langs.textmate.TextMateColorScheme.create(themeRegistry)
         applyEditorTokenColors(textMateColorScheme, colorScheme)
         editor.colorScheme = textMateColorScheme
         editor.dividerWidth = context.resources.displayMetrics.density // ~1dp gutter divider
-        editor.setEditorLanguage(
-            if (plainText) {
-                EmptyLanguage()
-            } else {
-                io.github.rosemoe.sora.langs.textmate.TextMateLanguage.create("text.html.markdown", false)
-            },
-        )
+        installEditorLanguage(editor, if (plainText) null else editorScope)
 
         Log.d("MarkdownEditor", "TextMate highlighting configured successfully")
     } catch (e: Exception) {
@@ -445,22 +530,46 @@ internal fun setupTextMateHighlighting(
 }
 
 /**
- * Update-path counterpart of the factory's language choice: Markdown grammar for a Markdown
- * document, [EmptyLanguage] for plain text (M-31), so a `.txt` is drawn in the scheme's
- * TEXT_NORMAL (the theme's `editor.foreground`) with no token colours. The colour scheme is left
- * alone: plain text keeps the theme's text and background.
+ * Install [scope]'s grammar (or [EmptyLanguage] for null/unknown) and remember it. A grammar
+ * that fails to load falls back to plain for that document instead of crashing the editor;
+ * the scope is still remembered, so the failure is not retried on every keystroke.
+ */
+private fun installEditorLanguage(editor: CodeEditor, scope: String?) {
+    val known = scope?.takeIf { it in EDITOR_GRAMMARS }
+    if (known == null) {
+        if (editor.editorLanguage.javaClass != EmptyLanguage::class.java) {
+            editor.setEditorLanguage(EmptyLanguage())
+        }
+    } else {
+        try {
+            editor.setEditorLanguage(TextMateLanguage.create(known, false))
+        } catch (e: Exception) {
+            Log.w("MarkdownEditor", "grammar $known failed, editing plain: ${e.message}")
+            editor.setEditorLanguage(EmptyLanguage())
+        }
+    }
+    appliedEditorScopes[editor] = scope.orEmpty()
+}
+
+/**
+ * Update-path counterpart of the factory's language choice: the document's grammar for a code
+ * or Markdown file, [EmptyLanguage] for plain text (M-31) or an unknown language, so a `.txt`
+ * is drawn in the scheme's TEXT_NORMAL (the theme's `editor.foreground`) with no token colours.
+ * The colour scheme is left alone: plain text keeps the theme's text and background.
  * Runs on every update (every keystroke), so it changes nothing unless the language is wrong.
  * It never installs TextMate on an editor whose scheme is not a [TextMateColorScheme]: that means
  * TextMate setup failed in the factory, and the editor stays plain rather than retrying.
  * TextMateLanguage EXTENDS EmptyLanguage, hence the exact-class check for plain text.
  */
+internal fun applyEditorLanguage(editor: CodeEditor, scope: String?) {
+    if (appliedEditorScopes[editor] == scope.orEmpty()) return
+    if (scope != null && editor.colorScheme !is TextMateColorScheme) return
+    installEditorLanguage(editor, scope)
+}
+
+/** Older call shape: Markdown grammar, or plain text. */
 internal fun applyEditorLanguage(editor: CodeEditor, plainText: Boolean) {
-    val current = editor.editorLanguage
-    if (plainText && current.javaClass != EmptyLanguage::class.java) {
-        editor.setEditorLanguage(EmptyLanguage())
-    } else if (!plainText && current !is TextMateLanguage && editor.colorScheme is TextMateColorScheme) {
-        editor.setEditorLanguage(TextMateLanguage.create("text.html.markdown", false))
-    }
+    applyEditorLanguage(editor, if (plainText) null else MARKDOWN_SCOPE)
 }
 
 /**

@@ -115,7 +115,7 @@
     <string name="welcome_open_file">Abrir archivo</string>
     <string name="welcome_create_file">Nuevo archivo</string>
     <string name="welcome_browse_all_files">¿No ves tu archivo? Explora todos los archivos</string>
-    <string name="welcome_supports_md">Compatible con archivos .md</string>
+    <string name="welcome_supports_md">Admite archivos .md, de código, CSV y .txt</string>
     <string name="welcome_settings_description">Ajustes</string>
     <string name="welcome_clear_recents_title">¿Limpiar los archivos recientes?</string>
     <string name="welcome_clear_recents_message">Esto quita todas las entradas de tu lista de Recientes. Tus archivos no se eliminan.</string>
@@ -154,6 +154,10 @@
     <string name="search_previous_match_description">Resultado anterior</string>
     <string name="search_next_match_description">Resultado siguiente</string>
     <string name="search_close_description">Cerrar búsqueda</string>
+    <string name="search_replace_placeholder">Reemplazar con</string>
+    <string name="search_replace">Reemplazar</string>
+    <string name="search_replace_all">Todo</string>
+    <string name="search_case_sensitive">Distinguir mayúsculas</string>
     <string name="contents_title">Índice</string>
     <string name="headings_collapse_all">Contraer todo</string>
     <string name="headings_expand_all">Expandir todo</string>
@@ -333,4 +337,14 @@
     <string name="settings_portfolio_summary">sudiptokumar.vercel.app</string>
     <string name="settings_coffee">Invítame a un café</string>
     <string name="settings_coffee_summary">Apoya el desarrollo de read.me</string>
+    <string name="code_wrap">Ajustar</string>
+    <string name="code_copy_all">Copiar todo</string>
+    <string name="code_table">Tabla</string>
+    <string name="code_raw">Sin formato</string>
+    <string name="code_preview">Vista previa</string>
+    <string name="code_browser">Navegador</string>
+    <string name="code_large_notice">Archivo grande: se muestran las primeras %1$d líneas. Buscar y Copiar todo abarcan todo el archivo.</string>
+    <string name="code_table_large_notice">Tabla grande: se muestran las primeras %1$d filas. Sin formato muestra el archivo en sí.</string>
+    <string name="code_no_browser">No se encontró un navegador para abrir este archivo.</string>
+    <string name="code_html_note">La vista previa funciona sin conexión. Los archivos enlazados junto a este se cargan cuando Android permite acceder a ellos; un navegador puede bloquearlos.</string>
 </resources>
