@@ -334,7 +334,6 @@
     <string name="code_raw">Rohtext</string>
     <string name="code_preview">Vorschau</string>
     <string name="code_browser">Im Browser</string>
-    <string name="code_javascript">JS</string>
     <string name="code_large_notice">Große Datei: Die ersten %1$d Zeilen werden gezeigt. Suche und Alles kopieren umfassen die ganze Datei.</string>
     <string name="code_table_large_notice">Große Tabelle: Die ersten %1$d Zeilen werden gezeigt. Rohtext zeigt die Datei selbst.</string>
     <string name="code_no_browser">Kein Browser zum Öffnen dieser Datei gefunden.</string>

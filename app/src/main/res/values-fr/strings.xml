@@ -343,7 +343,6 @@
     <string name="code_raw">Brut</string>
     <string name="code_preview">Aperçu</string>
     <string name="code_browser">Navigateur</string>
-    <string name="code_javascript">JS</string>
     <string name="code_large_notice">Fichier volumineux : les %1$d premières lignes sont affichées. La recherche et Tout copier couvrent tout le fichier.</string>
     <string name="code_table_large_notice">Grand tableau : les %1$d premières lignes sont affichées. Brut montre le fichier lui-même.</string>
     <string name="code_no_browser">Aucun navigateur trouvé pour ouvrir ce fichier.</string>

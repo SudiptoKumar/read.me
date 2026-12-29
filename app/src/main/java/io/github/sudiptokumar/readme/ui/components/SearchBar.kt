@@ -229,7 +229,7 @@ fun SearchBar(
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
             ) {
                 Text(
-                    text = "Aa",
+                    text = stringResource(R.string.search_case_label),
                     color = if (caseSensitive) c.accent else c.secondaryText,
                     fontSize = 15.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
